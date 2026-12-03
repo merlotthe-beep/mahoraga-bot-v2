@@ -1,3 +1,4 @@
+const http = require("http"); http.createServer((req,res)=>{res.end("Bot online")}).listen(process.env.PORT || 10000);
 const { startSerbot } = require('./serbot.js');
 const { playFree } = require('./play_free');
 //Base 100% Editable creditos a Naufrabot — VERSIÓN 6
