@@ -1,5 +1,4 @@
 node_modules/
+auth_info_baileys/
 session/
-auth/
-serbot-auth/
-*.session.json
+.env
