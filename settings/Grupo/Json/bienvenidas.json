@@ -1,1 +1,20 @@
-{}
+{
+  "120363414260603647@g.us": {
+    "bienvenida": true,
+    "despedida": true,
+    "avisosAdmin": false,
+    "textoBienvenida": "",
+    "textoDespedida": "",
+    "imagenBienvenida": "https://files.catbox.moe/kdxs8o.jpg",
+    "imagenDespedida": "https://files.catbox.moe/kdxs8o.jpg"
+  },
+  "120363431945726880@g.us": {
+    "bienvenida": true,
+    "despedida": false,
+    "avisosAdmin": false,
+    "textoBienvenida": "",
+    "textoDespedida": "",
+    "imagenBienvenida": "",
+    "imagenDespedida": ""
+  }
+}

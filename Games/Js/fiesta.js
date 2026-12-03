@@ -27,7 +27,7 @@ function resolver(ctx, jid) {
   if (!jid) return null
   if (String(jid).endsWith('@lid')) {
     const p = (ctx.groupMembers || []).find(m => [m.id, m.lid].includes(jid))
-    if (p?.phoneNumber) return String(p.phoneNumber).includes('@') ? p.phoneNumber : `${p.phoneNumber}@s.whatsapp.net`
+      if (p) return jid
     if (p?.id && !String(p.id).endsWith('@lid')) return p.id
   }
   return jid
@@ -700,7 +700,7 @@ ${['LEGENDARIO', 'MÍTICO'].includes(r.n) ? '🔥🔥 ¡¡QUÉ SUERTE!! 🔥🔥
       ]
       for (const s of pasos) { await dormir(1300); await editar(p, m?.key, s, [sender, victima]) }
       await dormir(1300)
-      if (Math.random() < 0.45) {
+      if (Math.random() < 0.5) {
         const robo = Math.max(1, Math.min(50, Math.floor(dv * entre(10, 25) / 100)))
         ctx.delkoin(victima, robo); ctx.addkoin(sender, robo)
         uv.protegidoHasta = Date.now() + 60 * 60 * 1000; u.robos++; db.guardar()

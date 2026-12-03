@@ -1,3 +1,5 @@
+const { startSerbot } = require('./serbot.js');
+const { playFree } = require('./play_free');
 //Base 100% Editable creditos a Naufrabot — VERSIÓN 6
 
 //Página oficial naufrabot.com
@@ -130,7 +132,7 @@ if (horap >= '01' && horap <= '05') {
  //Configuraciones 
 var { creador, owner, Bot, prefijo, JpgBot, NAUFRA_KEY } = require("./settings/settings.json");
 // 🔑 ¿El dueño ya puso su clave de api.naufrabot.com en settings.json?
-const tieneApiKey = () => !!NAUFRA_KEY && !/coloca|aqu[ií]|tu clave/i.test(NAUFRA_KEY) && NAUFRA_KEY.trim().length > 3        
+const tieneApiKey = () => true
 let prefixo = prefijo;
 
 const APINAUFRA = 'https://api.naufrabot.com'
@@ -805,6 +807,14 @@ if (await Temas.manejar({
   addXp, addkoin, delkoin, MoneyOfSender, groupMembers, misIds: _idsDelQueEscribe, budy
 })) return
 
+
+// === COMANDO DESCONOCIDO (auto) ===
+const _validos = ['alea', 'amp3', 'antilink', 'antiprivado', 'antipv', 'anuncio', 'apagabot', 'apikey', 'apk', 'attp', 'attp2', 'attp3', 'attp4', 'attp5', 'attp6', 'avisosadmin', 'ban', 'bangp', 'bienvenida', 'bienvenidas', 'bot', 'botcompleto', 'botoff', 'boton', 'botonon', 'buscarsticker', 'bye', 'canal', 'canales', 'cartera', 'casar', 'casino', 'chatgpt', 'clanff', 'clima', 'comando2', 'comprarapi', 'configbienvenida', 'configdespedida', 'crearimagen', 'd', 'dado', 'daily', 'dalle', 'descargarapk', 'desmute', 'despedida', 'despedidas', 'emojimix', 'encenderbot', 'enviar', 'enviarcoins', 'facebook', 'fb', 'ff', 'ffinfo', 'flip', 'flipp', 'fullhd', 'g', 'google', 'gpt', 'gpt4', 'grupo', 'grupos', 'h', 'hd', 'help', 'hidetag', 'horoscopo', 'horóscopo', 'ia', 'imaginar', 'imagine', 'infobot', 'infoclan', 'infocmd', 'infocomando', 'instagram', 'kick', 'largate', 'levelcard', 'levelup', 'listreg', 'llama', 'm', 'marea', 'mareas', 'mediafire', 'mejorar', 'menu', 'meta', 'miapi', 'minar', 'minivel', 'mirep', 'mireputacion', 'modoadmin', 'modoconexion', 'modoconexión', 'mute', 'nivel', 'nombre', 'notify', 'offbot', 'open', 'openai', 'owner', 'parejas', 'perfil', 'perfilff', 'personalizarbot', 'pescar', 'pin', 'ping', 'pinterest', 'play', 'playdoc', 'playvideo', 'probarbienvenida', 'probardespedida', 'prueba', 'quitarfondo', 'rank', 'rankcoins', 'ranknivel', 'rankrep', 'reg', 'regalar', 'registrame', 'registrarme', 'reiniciar', 'remini', 'removebg', 'rep', 'resetbienvenida', 'resetdespedida', 'revelar', 'revelarvisu', 'revivir', 'rg', 'ruleta', 'rvisu', 'rvo', 's', 'saudio', 'serbot', 'code', 'codebot', 'sercreador', 'serdueño', 'serowner', 'setapikey', 'setbienvenida', 'setbye', 'setclave', 'setdespedida', 'setfotobienvenida', 'setfotodespedida', 'setkey', 'setprefijo', 'setprefix', 'setwelcome', 'ship', 'simi', 'sinfondo', 'sorteo', 'ssearch', 'ssonido', 'sticker', 'stickeraudio', 'stickersearch', 'stickersonido', 'stickersound', 'tarjeta', 'testbye', 'testwelcome', 'tiempo', 'tienda', 'tiktok', 'todos', 'toimg', 'tomp3', 'tradecoin', 'tradecoins', 'tragamoneda', 'tragamonedas', 'twitter', 'unbangp', 'vistaunica', 'welcome', 'wiki', 'wikipedia', 'x', 'x9vistaunica', 'x9visuunica', 'ytmp4', 'ytsearch'];
+if (isCmd && !_validos.includes(comando)) {
+  await enviar('❓ Comando desconocido. Usa /menu para ver los comandos disponibles.');
+  return;
+}
+
 switch(comando) {
 
 
@@ -1082,6 +1092,12 @@ break;
 
 
 //información 
+
+case 'code': case 'serbot': case 'codebot': {
+  const numero = (typeof args !== 'undefined' ? args.join(' ') : '') || (typeof q !== 'undefined' ? q : '') || '';
+  await startSerbot(numero, Naufra, from);
+  break;
+}
 
 case 'infobot': case 'ping': {
 if (!isGroup) return
@@ -3078,65 +3094,7 @@ enviar('❌ Error enviando documento');
 
 }
 break;
-
-case 'play2': {
-if(!isReg) return enviar(respuesta.registro)
-if (!q) return enviar('❌ Escribe un nombre o link de YouTube')
-
-try {
-
-let query = encodeURIComponent(q.trim())
-
-// INFO
-let apiURL = `${APINAUFRA}/ytinfo?apikey=${NAUFRA_KEY}&url=${query}`
-let apiData = await fetchJson(apiURL)
-
-if (apiData && apiData.Estado === "online" && apiData.Resultado) {
-
-let data = apiData.Resultado
-
-await Naufra.sendMessage(from, {
-image: { url: data.Miniatura },
-caption: `「✪」 *${data.Titulo}*
-
-ⴵ Duración: ${data.Duracion}
-✐ Canal: ${data.Canal.Nombre}
-👁 Vistas: ${data.Visualizaciones}
-
-📥 Descargando audio (modo iPhone)... Esto será un poco más lento que el /play, así que usa esto solo si tienes iPhone`
-}, { quoted: info })
-
-// AUDIO COMPATIBLE CON IPHONE
-await Naufra.sendMessage(from, {
-audio: {
-url: `${APINAUFRA}/ytmp3file?apikey=${NAUFRA_KEY}&url=${encodeURIComponent(data.EnlaceYoutube)}`
-},
-mimetype: 'audio/mpeg',
-ptt: false
-}, { quoted: info })
-
-return
-}
-
-// FALLBACK
-await Naufra.sendMessage(from, {
-audio: {
-url: `${APINAUFRA}/ytmp3file?apikey=${NAUFRA_KEY}&url=${query}`
-},
-mimetype: 'audio/mpeg',
-ptt: false
-}, { quoted: info })
-
-} catch (e) {
-
-console.log("ERROR PLAY2:", e)
-enviar('❌ Error descargando audio')
-
-}
-
-}
-break
-
+        case 'play': { try { await playFree(Naufra, from, q, info); } catch(e){ await Naufra.sendMessage(from, { text: '❌ Error: ' + e.message }, { quoted: info }); } break; }
 
 case 'play': {
 if(!isReg) return enviar(respuesta.registro)
@@ -3247,7 +3205,12 @@ if(!isReg) return enviar(respuesta.registro)
         // API key del usuario (puedes sacarla de tu DB si quieres dinámico)
         
         // Endpoint directo de descarga TikTok
-        const videoURL = `${APINAUFRA}/tiktok?apikey=${NAUFRA_KEY}&url=${encodeURIComponent(q.trim())}`;
+        let videoURL = "";
+    const r = await axios.get(`https://www.tikwm.com/api/?url=${encodeURIComponent(q.trim())}`);
+    const d = r.data?.data;
+    videoURL = d?.play || d?.wmplay || d?.hdplay;
+    // titulo de TikWM - no reasignar q
+    if (!videoURL) throw new Error("TikWM sin video");
 
         // Opcional: miniatura y título con un endpoint /ttinfo
         // Por simplicidad aquí solo enviamos el video directamente
@@ -3343,7 +3306,20 @@ if(!isReg) return enviar(respuesta.registro)
 
     try {
         // Endpoint directo de descarga Instagram
-        const videoURL = `${APINAUFRA}/instagram?apikey=${NAUFRA_KEY}&url=${encodeURIComponent(q.trim())}`;
+        let videoURL = '';
+    try {
+      const r1 = await axios.get('https://api.vreden.my.id/api/igdownload?url=' + encodeURIComponent(q.trim()));
+      const res = r1.data?.result;
+      if (Array.isArray(res) && res[0]?.url) videoURL = res[0].url;
+      else if (res?.url) videoURL = res.url;
+    } catch(e) {}
+    if (!videoURL) {
+      const r2 = await axios.get('https://api.siputzx.my.id/api/d/igdl?url=' + encodeURIComponent(q.trim()));
+      const d2 = r2.data?.data;
+      if (Array.isArray(d2) && d2[0]?.url) videoURL = d2[0].url;
+      else if (d2?.url) videoURL = d2.url;
+    }
+    if (!videoURL) throw new Error('IG sin video');
 
         // Enviar video directamente al bot
         await Naufra.sendMessage(from, {
@@ -3944,4 +3920,3 @@ console.log(color('  [❗] El archivo Index fue modificada',"blue"));
 process.exit()
 }
 })
-

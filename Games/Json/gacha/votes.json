@@ -1,1 +1,47 @@
-{}
+{
+  "325186": {
+    "name": "Rikka Takanashi",
+    "value": 182,
+    "votes": 1,
+    "lastVotedAt": 1795968914676,
+    "daily": {
+      "2026-11-29": 82
+    }
+  },
+  "426770": {
+    "name": "Kouichi Shindou",
+    "value": 511,
+    "votes": 2,
+    "lastVotedAt": 1795962945034,
+    "daily": {
+      "2026-11-29": 411
+    }
+  },
+  "435054": {
+    "name": "Takako Uro",
+    "value": 203,
+    "votes": 1,
+    "lastVotedAt": 1795917068906,
+    "daily": {
+      "2026-11-29": 103
+    }
+  },
+  "460116": {
+    "name": "Touma Higemaru",
+    "value": 163,
+    "votes": 1,
+    "lastVotedAt": 1795964039169,
+    "daily": {
+      "2026-11-29": 63
+    }
+  },
+  "603781": {
+    "name": "Umika",
+    "value": 266,
+    "votes": 1,
+    "lastVotedAt": 1795970022206,
+    "daily": {
+      "2026-11-29": 166
+    }
+  }
+}

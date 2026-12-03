@@ -1,9 +1,10 @@
 {
-  "Bot": "𝑵𝒂𝒖𝒇𝒓𝒂𝑩𝒐𝒕-𝑩𝒂𝒔𝒆 ѵ⑦",
-  "creador": "Naufra",
+  "Bot": "MAHORAGA-BOT V2",
+  "creador": "santyy",
   "prefijo": "/",
-  "JpgBot": "https://i.postimg.cc/V6bypf9B/20261123-102312.jpg",
-  "owner": "124726437519523@lid",
+  "JpgBot": "https://files.catbox.moe/kdxs8o.jpg",
+  "owner": "207391807266951@lid",
   "NAUFRA_KEY": "coloca aquí tu clave API",
-  "IMGBB_KEY": ""
+  "IMGBB_KEY": "",
+  "modo_conexion": "web"
 }

@@ -15,8 +15,6 @@ return `
 │✦ ➮ sᴏʏ: ${Bot}
 │✦ ➮ ᴘʀᴇғɪᴊᴏ ᴀᴄᴛᴜᴀʟ: *${prefixo}*
 │✦ ➮ ᴠᴇʀsɪᴏ́ɴ: *7.0* 🆕
-│✦ ➮ ᴘᴀɢɪɴᴀ ᴏғɪᴄɪᴀʟ:  https://naufrabot.com
-│✦ ➮ ᴀᴘɪ ᴏғɪᴄɪᴀʟ:  https://api.naufrabot.com
 ╰━━━━━─「✪」─━━━━━
 
 ➮☆ۣۜۜ͜͡ \`📂 ʟɪsᴛᴀ ᴅᴇ ᴄᴏᴍᴀɴᴅᴏs\` ꔷ㆒⸼݇҉ֻ᠂⃟✥
@@ -72,22 +70,6 @@ return `
 > ➥Mira tu perfil
 *➢ship*
 > ➥Porcentaje de que le guste alguien
-*➢botcompleto*
-> ➥Cómo tener un bot completo
-*➢grupos*
-> ➥Grupos oficiales
-*➢canales*
-> ➥Canales oficiales
-*➢serbot*
-> ➥Cómo ser un bot
-*➢personalizarbot*
-> ➥Cómo editar este bot
-*➢miapi*
-> ➥Mira tu API key
-*➢comprarapi*
-> ➥Cómo adquirir una clave API
-*➢infocomando*
-> ➥La IA te explica qué hace cualquier comando
 
 ╭
    ❍ 𝐌𝐄𝐍𝐔 𝐁𝐈𝐄𝐍𝐕𝐄𝐍𝐈𝐃𝐀𝐒  ❐
@@ -192,22 +174,6 @@ return `
 > ➥Mezcla emojis
 
 ╭
-   ❍ 𝐌𝐄𝐍𝐔 𝐈𝐌𝐀𝐆𝐄𝐍 𝐄 𝐈𝐀 🔑  ❐
-╰
-*➢hd*
-> ➥Mejora una imagen a HD
-*➢removebg*
-> ➥Quita el fondo de una imagen
-*➢imagine*
-> ➥Crea imágenes con IA
-*➢llama*
-> ➥Pregúntale a Llama IA
-*➢ia*
-> ➥Pregúntale a la IA
-*➢chatgpt*
-> ➥Pregúntale a ChatGPT
-
-╭
    ❍ 𝐂𝐋𝐈𝐌𝐀 𝐘 𝐅𝐑𝐄𝐄 𝐅𝐈𝐑𝐄 🔑  ❐
 ╰
 *➢clima*
@@ -280,8 +246,6 @@ return `
 ╭
     ❍ 𝐌𝐄𝐍𝐔 𝐂𝐑𝐄𝐀𝐃𝐎𝐑  ❐
 ╰
-*➢sercreador*
-> ➥Cómo convertirte en dueño
 *➢antiprivado*
 > ➥No aceptar personas en tu privado
 *➢modoconexion* 🆕
@@ -301,6 +265,5 @@ return `
 *➢boton*
 > ➥Prende el bot
 
-> 🔑 = necesita la API de https://api.naufrabot.com
 `}
 module.exports = Menu

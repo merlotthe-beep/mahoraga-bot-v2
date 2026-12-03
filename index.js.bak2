@@ -1,0 +1,2298 @@
+//Base 100% Editable creditos a Naufrabot — VERSIÓN 6
+
+//Página oficial naufrabot.com
+
+//Sígueme en todas mis redes para estar informados con las novedades de la base 
+
+// ══════════════════════════════════════════════════════════
+// 🗺️  GUÍA RÁPIDA DE ESTE ARCHIVO (index.js)
+// ══════════════════════════════════════════════════════════
+// Todo el bot vive en este único archivo, ordenado así de arriba a abajo:
+//
+//   1. MÓDULOS Y CONFIGURACIÓN            -> qué librerías se usan y datos de settings.json
+//   2. CONEXIÓN A WHATSAPP (startProo)     -> cómo se conecta el bot (código de vinculación, reconexión)
+//   3. EVENTOS DE GRUPO                    -> bienvenida / despedida / nuevo admin
+//   4. LECTOR DE MENSAJES (messages.upsert)-> aquí se detectan comandos y variables como "sender", "isGroup", etc.
+//   5. COMANDOS (switch/case)              -> cada bloque "case 'nombre':" es UN comando.
+//      Están agrupados con banners "📦 COMANDOS: ..." para que los encuentres rápido.
+//
+// 🎨 PERSONALIZACIÓN RÁPIDA (sin tocar código):
+//   - Nombre del bot, prefijo, foto de menú, dueño y API key -> editar settings/settings.json
+//   - Mensajes de bienvenida/despedida -> settings/Grupo/Js/bienvenidas.js
+//     (o desde WhatsApp con /setbienvenida y /setdespedida, cada grupo el suyo)
+//
+// ✏️ CÓMO AGREGAR UN COMANDO NUEVO:
+//   Copia un bloque como el de "case 'prueba':" (más abajo), cámbiale el nombre y el texto.
+//
+// ══════════════════════════════════════════════════════════
+
+//Modulos
+// 📡 Modo de conexión (web / android / business). Va ANTES de Baileys. Ver /modoconexion
+const _conexion = require('./settings/lib/conexion.js')
+// 👁️ Vista única: guardado al llegar, /revelar y stickers de vista única
+const VU = require('./settings/lib/vistaunica.js')
+const vistaUnicaPath = './settings/Grupo/Json/vistaunica.json'
+const gruposVistaUnica = () => { try { return JSON.parse(fs.readFileSync(vistaUnicaPath)) } catch { return [] } }
+const { default: makeWASocket,
+  DisconnectReason, JulsBotIncConnect, getAggregateVotesInPollMessage, delay, makeCacheableSignalKeyStore, useMultiFileAuthState,
+ fetchLatestBaileysVersion, 
+ generateForwardMessageContent,
+ prepareWAMessageMedia, 
+ generateWAMessageFromContent, 
+ generateMessageID,
+  downloadContentFromMessage, 
+  jidDecode,
+   proto } = require("@whiskeysockets/baileys")
+const fs = require('fs')
+const { Boom } = require('@hapi/boom')
+const NodeCache = require("node-cache")
+const readline = require("readline")
+const PhoneNumber = require('awesome-phonenumber')
+const cfonts = require('cfonts');
+const fetch = require('node-fetch')
+const pino = require('pino')
+const util = require("util")
+const speed = require("performance-now");
+const mimetype = require('mime-types')
+const { exec, spawn, execSync } = require("child_process")
+let phoneNumber = "5199999999"; // cambiar número
+const axios = require("axios")
+ const ffmpeg = require('fluent-ffmpeg')
+ 
+ //color
+const chalk = require('chalk')
+const color = (text, color) => { return !color ? chalk.green(text) : chalk.keyword(color)(text) };
+ 
+ //baner
+const banner = cfonts.render("Naufra| Bot| Base", {
+  font: 'pallet',
+  align: 'center',
+  gradient: ["green","blue"]
+})
+      // FUNCIONES DESCARGA 
+const { fetchJson , getBuffer ,fetchBuffer } = require('./fuction/download/gets.js')
+
+
+const {getExtension, getRandom } =require('./fuction/settings/fuctions.js')
+
+ //Stickers
+const { sendVideoAsSticker, sendImageAsSticker } = require('./fuction/sticker/rename.js');
+const { sendVideoAsSticker2, sendImageAsSticker2 } = require('./fuction/sticker/rename2.js');
+ 
+ //Grupos js
+const { MoneyOfSender, addkoin, delkoin, AddReg, checkOfReg , addLevel, addXp,levelOfsender , xpOfsender ,checkOfRegM ,addkoinM , delkoinM , MoneyOfM,Rxp, addRxp ,addRep , delRep , repUser  } = require('./settings/Grupo/Js/reg.js')
+     
+           // GAMES
+const  { addClaim , checkClaim , timeClaim ,expiredClaim } = require('./Games/Js/claim.js')
+const { checkCasino,checkAttp,checkEmoji,checkEve, addClaimTraga, checkClaimTraga, timeClaimTraga, checkRuleta,checkMinar,addCasino,addAttp,addEmoji,addEve,addRuleta ,addMinar,expiredCasino,expiredMinar,expiredAttp,expiredEmoji,expiredEve,expiredRuleta,timeAttp,timeEmoji,timeEve,timeRuleta,timeMinar,timeCasino,expiredDayli,JsonDayli,addDayli,timeDayli,checkDayli,checkPescar,timePescar,addPescar,expiredPescar}
+ = require('./Games/Js/mining.js')
+
+      
+    // Menu bot js
+const Menu = require ('./settings/Bot/Js/menu.js')
+
+// 🎮 Juegos temáticos: Remielle Dan (Zenless Zone Zero) y Dandy's World\n//    Todo está en Games/Js/temas.js, zzz.js, dandy.js y Games/Data/\nconst Temas = require('./Games/Js/temas.js')\n\n //configurar ggrupos\n// 👋 Bienvenidas y despedidas (V6: ahora separadas, ver settings/Grupo/Js/bienvenidas.js)\nconst Bienvenidas = require('./settings/Grupo/Js/bienvenidas.js')\n// ☁️ Sube imágenes a internet para mandarlas a la API (hd, removebg...)\nconst { subirImagen } = require('./fuction/settings/subirImagen.js')\nconst antilink = JSON.parse(fs.readFileSync('./settings/Grupo/Json/antilink.json'))\nlet bngp = JSON.parse(fs.readFileSync('./settings/Grupo/Json/grupo.json'))\nconst Antipv = JSON.parse(fs.readFileSync('./settings/Grupo/Json/chat.json'))\nconst registro = JSON.parse(fs.readFileSync('./settings/Grupo/Json/registros.json')) \n// 🔇 Lista de usuarios silenciados por grupo (comando .mute / .desmute)\nconst muted = JSON.parse(fs.readFileSync('./settings/Grupo/Json/muted.json'))\nconst Exportion = JSON.parse(fs.readFileSync('./Games/Json/exportion.json'))\nconst Exportion1 = JSON.parse(fs.readFileSync('./Games/Json/exportion1.json'))\nconst Cuestions = JSON.parse(fs.readFileSync('./Games/Json/cuestions.json'))\n              \n   // 𝚃𝙸𝙼𝙴\nconst moment = require("moment-timezone") \nconst time = moment.tz('America/Lima').format('DD/MM HH:mm:ss')\nconst horap = moment().format('HH')\nvar timeFt ='𝘽𝙪𝙚𝙣𝙖𝙨 🙋'\nif (horap >= '01' && horap <= '05') {\n  timeFt = '𝘽𝙪𝙚𝙣𝙤𝙨 𝙙𝙞𝙖𝙨 ✨'\n} else if (horap >= '05' && horap <= '12') {\n  timeFt = '𝘽𝙪𝙚𝙣𝙤𝙨 𝙙𝙞𝙖𝙨 ☀️'\n} else if (horap >= '12' && horap <= '18') {\n  timeFt = '𝘽𝙪𝙚𝙣𝙖𝙨 𝙩𝙖𝙧𝙙𝙚𝙨 ⛅'\n} else if (horap >= '18' && horap <= '23') {\n  timeFt = '𝙗𝙪𝙚𝙣𝙖𝙨 𝙣𝙤𝙘𝙝𝙚𝙨 🌑'\n} \n\n\n\n //Configuraciones \nvar { creador, owner, Bot, prefijo, JpgBot, NAUFRA_KEY } = require("./settings/settings.json");\n// 🔑 ¿El dueño ya puso su clave de api.naufrabot.com en settings.json?\nconst tieneApiKey = () => true\nlet prefixo = prefijo;\n\nconst APINAUFRA = 'https://api.naufrabot.com'\n\n\n\nconst pairingCode = true;\n\n// 🌐 MODO SUB-BOT (lo usa el panel web: panel/panel.js)\n// Cuando el panel arranca este bot para un usuario, le pasa su número por\n// NAUFRA_NUMERO y recibe el código de vinculación por IPC (process.send).\n// Si arrancas el bot normal con "node index.js", nada de esto cambia.\nconst ES_SUBBOT = !!process.env.NAUFRA_SUBBOT\nconst avisarPanel = (datos) => { try { if (process.send) process.send(datos) } catch (e) {} }\n// El panel puede pedirle al bot que le escriba a su dueño (ej.: "te quedan pocas NaufraCoins")\nif (ES_SUBBOT) process.on('message', async (m) => {\n  const sock = global.__naufraSock\n  if (!m || m.tipo !== 'avisar' || !sock?.user?.id) return\n  try { await sock.sendMessage(String(sock.user.id).replace(/:\d+@/, '@'), { text: String(m.texto || '') }) } catch (e) {}\n})\n\nconst useMobile = process.argv.includes("--mobile")\n\nfunction getGroupAdmins(participants) {\nadmins = []\nfor (let i of participants) {\nif(i.admin == 'admin') admins.push(i.id)\nif(i.admin == 'superadmin') admins.push(i.id)\n}\nreturn admins\n}\n// 🗂️ Caché de datos de grupos (se borra sola a los 5 min y cada vez que alguien\n// entra, sale o cambia de admin). En la V5 nunca se borraba: si hacías admin al\n// bot, seguía diciendo "el bot debe ser admin" hasta reiniciar.\nconst groupCache = new Map();\nconst CACHE_TTL = 5 * 60 * 1000\nconst cacheGet = (jid) => {\n  const c = groupCache.get(jid)\n  if (!c) return null\n  if (Date.now() - c.t > CACHE_TTL) { groupCache.delete(jid); return null }\n  return c.data\n}\nconst cacheSet = (jid, data) => groupCache.set(jid, { data, t: Date.now() })\n// ══════════════════════════════════════════════════════════\n// 🔌 CONEXIÓN A WHATSAPP\n// ══════════════════════════════════════════════════════════\nasync function startProo() {\n  console.log(banner.string);\n  console.log(chalk.cyanBright("🔥 NaufraBot Base V6"));\n  console.log(chalk.cyan("📡 Conexión: " + _conexion.texto() + " · Baileys " + (_conexion.info.version || "?")));\n\n  // Estado de sesión\n  const { state, saveCreds } = await useMultiFileAuthState("./session");\n  const { version, isLatest } = await fetchLatestBaileysVersion();\n  const msgRetryCounterCache = new NodeCache();\n\n  // Crear socket\n  const Naufra = makeWASocket({\n    version,\n    logger: pino({ level: "silent" }),\n    printQRInTerminal: false, // Desactivado para no mostrar QR\n    // Web = como siempre. Android = le llegan las vistas únicas (ver /modoconexion)\n    browser: _conexion.navegador(require("@whiskeysockets/baileys")),\n    auth: {\n      creds: state.creds,\n      keys: makeCacheableSignalKeyStore(state.keys, pino({ level: "fatal" }))\n    },\n    markOnlineOnConnect: true,\n    generateHighQualityLinkPreview: true,\n    msgRetryCounterCache,\n    syncFullHistory: false,\n  });\n  if (!Naufra.authState.creds.registered) {\n    let number\n    if (process.env.NAUFRA_NUMERO) {\n      // Sub-bot: el número viene del panel web\n      number = String(process.env.NAUFRA_NUMERO)\n      await new Promise((r) => setTimeout(r, 2500)) // dejamos que el socket arranque\n    } else {\n      const rl = readline.createInterface({ input: process.stdin, output: process.stdout })\n      const question = (text) => new Promise((resolve) => rl.question(text, resolve))\n      number = await question(\n        chalk.cyan("📱 Escribe tu número de WhatsApp con código de país (solo números): ")\n      );\n      rl.close();\n    }\n    number = number.replace(/[^0-9]/g, "");\n\n    if (!number) {\n      console.log(chalk.red("❌ Número inválido."));\n      process.exit(1);\n    }\n\n    console.log(chalk.yellow("⌛ Solicitando código de vinculación..."));\n    try {\n      const code = await Naufra.requestPairingCode(number);\n      console.log(chalk.bgGreen.black("✅ CÓDIGO DE VINCULACIÓN:"), chalk.white(code));\n      avisarPanel({ tipo: 'codigo', codigo: code })\n    } catch (err) {\n      console.error(chalk.red("❌ Error al generar código de vinculación:"), err.message);\n      avisarPanel({ tipo: 'error', mensaje: err.message })\n      process.exit(1);\n    }\n  }\n\n  // 🔄 Monitorear el estado de conexión\n  Naufra.ev.on("connection.update", async (update) => {\n    const { connection, lastDisconnect } = update;\n\n    if (connection === "close") {\n      const reason = new Boom(lastDisconnect?.error)?.output?.statusCode;\n      console.log(chalk.magenta("🩺 Motivo del corte -> código:"), reason, chalk.magenta("| mensaje:"), lastDisconnect?.error?.message)\n      if (reason === DisconnectReason.loggedOut) {\n        console.log(chalk.red("❌ Sesión cerrada. Borra la carpeta 'session' y vuelve a emparejar."));\n        // Sub-bot: el usuario quitó el dispositivo vinculado → avisamos al panel y salimos\n        if (ES_SUBBOT) { avisarPanel({ tipo: 'cerrada' }); setTimeout(() => process.exit(3), 500) }\n      } else {\n        console.log(chalk.yellow("⚠️ Conexión cerrada, reconectando..."));\n        avisarPanel({ tipo: 'reconectando', codigo: reason })\n        startProo();\n      }\n    } else if (connection === "open") {\n      console.log(chalk.greenBright("✅ Conectado exitosamente"));\n      avisarPanel({ tipo: 'conectado', id: Naufra.user?.id, nombre: Naufra.user?.name || '' })\n      exec("rm -rf tmp && mkdir tmp");\n    }\n  });\n\n  // Guardar credenciales cuando se actualicen\n  global.__naufraSock = Naufra   // para los avisos del panel\n  Naufra.ev.on("creds.update", saveCreds);\n\n\n\n    \n               // 𝙲𝙾𝙽𝙴𝚇𝙸𝙾𝙽 \n        // 𝙱𝙸𝙴𝙽𝚅𝙴𝙽𝙸𝙳𝙰 𝚈 𝙳𝙴𝚂𝙿𝙴𝙳𝙸𝙳𝙰 \n// ══════════════════════════════════════════════════════════\n// 👋 EVENTOS DE GRUPO — BIENVENIDA Y DESPEDIDA\n// ══════════════════════════════════════════════════════════\nNaufra.ev.on("group-participants.update", async (anu) => {\n  // Alguien entró / salió / cambió de admin: borramos la caché para tener datos frescos\n  const metadataVieja = cacheGet(anu.id)\n  groupCache.delete(anu.id)\n  try {\n    await Bienvenidas.manejarEvento(Naufra, anu, metadataVieja)\n  } catch (e) {\n    console.log('Error: %s', color(String(e), "red"))\n  }\n})\n\n// Si cambian nombre, descripción o ajustes del grupo, también se refresca la caché\nNaufra.ev.on("groups.update", (updates) => {\n  for (const u of updates || []) if (u?.id) groupCache.delete(u.id)\n})\n\nNaufra.ev.on('creds.update', saveCreds)\nNaufra.ev.on("messages.upsert",  () => { })\n\n// ══════════════════════════════════════════════════════════\n// 📩 LECTOR DE MENSAJES — aquí se detectan los comandos\n// ══════════════════════════════════════════════════════════\nNaufra.ev.on('messages.upsert', async m => {\n try {\n const info = m.messages[0]\n // 👁️ WhatsApp avisó de una vista única pero no mandó el contenido (bot en modo Web)\n if (!info.message) { if (info.key?.isViewOnce) VU.marcarNoEntregada(info); return }\n if (info.key && info.key.remoteJid == "status@broadcast") return\n // 👁️ Si el grupo tiene activado /x9visuunica, la vista única se guarda apenas llega (24 h)\n try { if (VU.detectar(info.message) && gruposVistaUnica().includes(info.key.remoteJid)) VU.guardar(Naufra, info).catch(() => {}) } catch (e) {}\n const altpdf = Object.keys(info.message)\n const type = altpdf[0] == "senderKeyDistributionMessage" ? altpdf[1] == "messageContextInfo" ? altpdf[2] : altpdf[1] : altpdf[0]\nconst content = JSON.stringify(info.message)\nconst from = info.key.remoteJid\n// 🔊 Sticker con sonido: si esta persona usó /stickersonido y ahora manda el audio, se arma el sticker\ntry {\n  const _sson = require('./settings/lib/stickersonido.js')\n  if (_sson.hayPendiente(from, info.key.participant || from) && await _sson.alRecibir(Naufra, info, from)) return\n} catch (e) { console.log('[stickersonido]', e.message) }\n var body = (type === 'conversation') ? info.message.conversation : (type == 'imageMessage') ? info.message.imageMessage.caption : (type == 'videoMessage') ? info.message.videoMessage.caption : (type == 'extendedTextMessage') ? info.message.extendedTextMessage.text : (type == 'buttonsResponseMessage') ? info.message.buttonsResponseMessage.selectedButtonId : (type == 'listResponseMessage') ? info.message.listResponseMessage.singleSelectReply.selectedRowId : (type == 'templateButtonReplyMessage') ? info.message.templateButtonReplyMessage.selectedId : ''\n\nconst budy = (type === 'conversation') ? info.message.conversation : (type === 'extendedTextMessage') ? info.message.extendedTextMessage.text : ''\n\nvar pes = (type === 'conversation' && info.message.conversation) ? info.message.conversation : (type == 'imageMessage') && info.message.imageMessage.caption ? info.message.imageMessage.caption : (type == 'videoMessage') && info.message.videoMessage.caption ? info.message.videoMessage.caption : (type == 'extendedTextMessage') && info.message.extendedTextMessage.text ? info.message.extendedTextMessage.text : ''\n\nconst numerodono = [\n  `${owner}`\n];\n// 🌐 Sub-bot: quien conectó su WhatsApp por la página es dueño de SU bot\nif (ES_SUBBOT && Naufra.user) {\n  for (const j of [Naufra.user.id, Naufra.user.lid]) {\n    if (j) numerodono.push(String(j).replace(/:\d+@/, '@'))\n  }\n}\n\n\nconst verificarN = async(sla) => {\nconst [result] = await Naufra.onWhatsApp(sla)\nif(result == undefined) {\nenviar("Este usuário no existe en WhatsApp")\n} else {\nenviar(`${sla} Número existente en WhatsApp con  id: ${result.jid}`)\n}\n}\n    \n// Constantes is\n const isGroup = info.key.remoteJid.endsWith('@g.us')\n// ✅ V6: en los mensajes que manda el propio bot, Baileys 7 a veces deja el\n// participante vacío (null) y eso daba "Cannot read properties of null (reading 'split')".\nconst sender = (isGroup\n  ? (info.key.participantPn || info.key.participant || info.participant)\n  : (info.key.senderPn || from))\n  || (info.key.fromMe ? (Naufra.user.id.split(':')[0] + '@s.whatsapp.net') : from)\nlet groupMetadata = null;\n\nif (isGroup) {\n    groupMetadata = cacheGet(from);\n\n    if (!groupMetadata) {\n        groupMetadata = await Naufra.groupMetadata(from).catch(() => null);\n        if (groupMetadata) cacheSet(from, groupMetadata);\n    }\n}\n\nconst groupName = groupMetadata?.subject || '';\nconst groupDesc = groupMetadata?.desc || '';\nconst groupMembers = groupMetadata?.participants || [];\nconst nome = info.pushName ? info.pushName : ''\nconst groupAdmins = groupMembers.filter(p => p.admin);\nconst Sadm = isGroup ? getGroupAdmins(groupAdmins) :''\nconst isCmd = body.startsWith(prefixo)\nconst messagesC = pes.slice(0).trim().split(/ +/).shift().toLowerCase()\nconst args = isCmd\n  ? body.slice(prefixo.length).trim().split(/ +/).slice(1)\n  : [];\nconst q = args.join(' ')\nconst text = args.join(' ')\n\n  // MULTIPREFIJO \nconst removeAccents = (str) => str.normalize("NFD").replace(/[\u0300-\u036f]/g, "");\nconst comando = isCmd\n  ? removeAccents(\n      body.slice(prefixo.length).trim().split(/ +/)[0].toLowerCase()\n    )\n  : "";\nconst mentions = (teks, memberr, id) => {\n(id == null || id == undefined || id == false) ? Naufra.sendMessage(from, {text: teks.trim(), mentions: memberr}) : Naufra.sendMessage(from, {text: teks.trim(), mentions: memberr})}\nconst quoted = info.quoted ? info.quoted : info\nconst mime = (quoted.info || quoted).Mimetype || ""\nconst sleep = async (ms) => {return new Promise(resolve => setTimeout(resolve, ms))}\nconst pushname = info.pushName ? info.pushName : ''\nconst isBot = info.key.fromMe ? true : false\nconst senderNumber = sender.split("@")[0]\nconst BotNumber = Naufra.user.id.split(':')[0]+'@s.whatsapp.net'\nconst senderAlt = isGroup ? info.key.participant : from\nconst isOwner = numerodono.includes(sender) || numerodono.includes(senderAlt)\n\n\n// 🛡️ En Baileys 7 los admins pueden venir con LID (@lid) o con número (@s.whatsapp.net).\n// Comparamos todas las formas para que los admins sí sean reconocidos.\nconst _idsDelQueEscribe = [sender, info.key.participant, info.key.participantPn, info.key.participantLid, info.key.participantAlt]\n  .filter(Boolean).map(j => String(j).split(':')[0].split('@')[0])\nconst isGroupAdmins = groupAdmins.some(admin =>\n  [admin.id, admin.phoneNumber, admin.lid].filter(Boolean)\n    .some(j => _idsDelQueEscribe.includes(String(j).split(':')[0].split('@')[0])));\nconst isBotGroupAdmins = esAdminFlexible(Naufra, groupAdmins.flatMap(p => [p.id, p.phoneNumber, p.lid].filter(Boolean)));\n\nfunction esAdminFlexible(Naufra, listaDeAdmins = []) {\n  if (!Naufra?.authState?.creds?.me) return false;\n  // Número y LID del bot, sin ":xx" ni "@..."\n  const base = (jid) => String(jid || '').split(':')[0].split('@')[0];\n  const botIds = [Naufra.authState.creds.me.id, Naufra.authState.creds.me.lid, Naufra.user?.id, Naufra.user?.lid]\n    .filter(Boolean).map(base);\n  return listaDeAdmins.some(adminJid => adminJid && botIds.includes(base(adminJid)));\n}\n\nconst isUrl = (url) => { return url.match(new RegExp(/https?:\/\/(www\.)?[-a-zA-Z0-9@:%._+~#=]{1,256}\.[a-zA-Z0-9()]{1,6}\b([-a-zA-Z0-9()@:%_+.~#?&/=]*)/, 'gi')) }\nconst deviceType = info.key.id.length > 21 ? 'Android' : info.key.id.substring(0, 2) == '3A' ? 'IPhone' : 'WhatsApp web'\nconst options = { timeZone: 'America/Lima', hour12: false }\nconst data = new Date().toLocaleDateString('PE', { ...options, day: '2-digit', month: '2-digit', year: '2-digit' })\nconst hora = new Date().toLocaleTimeString('PE', options) \n\n           // Constantes if nuevas\nconst isBanGp = isGroup ? bngp.includes(from) : false\nconst isAntipv = Antipv.includes('activo')\nconst isReg = checkOfReg(sender)\n const isAntiLink = isGroup ? antilink.includes(from) : false \nconst coins = MoneyOfSender(sender)\n \n // 🟢 Sistema de encendido/apagado global del bot\n\nconst estadoPath = './settings/estadoBot.json'\n\n\nif (!fs.existsSync(estadoPath)) {\n  fs.writeFileSync(estadoPath, JSON.stringify({ activo: true }, null, 2))\n}\nlet botActivo = JSON.parse(fs.readFileSync(estadoPath)).activo\nfunction guardarEstadoBot(estado) {\n  fs.writeFileSync(estadoPath, JSON.stringify({ activo: estado }, null, 2))\n  botActivo = estado\n}\n\n//\n\n//MODO ADMIN \n\nconst modoAdminPath = './settings/Grupo/Json/modo_admin.json';\nconst modoAdminList = fs.existsSync(modoAdminPath) ? JSON.parse(fs.readFileSync(modoAdminPath)) : [];\nconst isModoAdmin = isGroup ? modoAdminList.includes(from) : false;\n\n\n\n //Funciones nuevas\nfunction pickRandom(list) {\n  return list[Math.floor(Math.random() * list.length)];\n} \nfunction DLT_FL(file) {\n        try {\n            fs.unlinkSync(file);\n        } catch (error) {\n            return;\n        }\n    }\n    \n\n const enviar = (texto, extra = {}) => {\n Naufra.sendMessage(from,{ text : texto, ...extra }, {quoted : info})\n }\n \n //rangos\nconst rangos = JSON.parse(fs.readFileSync('./settings/rangos.json'))\nconst YouN = levelOfsender(sender)\nconst Mlevel = rangos[YouN] || '🎖️𝐒𝐢𝐧 𝐑𝐚𝐧𝐠𝐨🎖️'\n\n \n \n\n \n const Rrxp = Rxp(sender)\n const Crxp = xpOfsender(sender)\n var Mrxp ;\n if(Crxp <= Rrxp + 50){\n var Mrxp = '*▒▒▒▒▒▒▒▒▒▒ 0%*'\n }else if(Crxp <= Rrxp + 100){\n var Mrxp = '*█▒▒▒▒▒▒▒▒▒ 10%*'\n }else if(Crxp <= Rrxp + 200){\n var Mrxp = '*██▒▒▒▒▒▒▒▒ 20%*'\n }else if(Crxp <= Rrxp + 300){\n var Mrxp = '*███▒▒▒▒▒▒▒ 30%*'\n } else if(Crxp <= Rrxp + 400){\n var Mrxp = '*████▒▒▒▒▒▒ 40%*'\n }else if(Crxp <= Rrxp + 500){\n var Mrxp = '*█████▒▒▒▒▒ 50%*'\n }else if(Crxp <= Rrxp + 600){\n var Mrxp = '*██████▒▒▒▒ 60%*'\n }else if(Crxp <= Rrxp + 700){\n var Mrxp = '*███████▒▒▒ 70%*'\n }else if(Crxp <= Rrxp + 800){\n var Mrxp = '*████████▒▒ 80%*'\n }else if(Crxp <= Rrxp + 999){\n var Mrxp = '*█████████▒ 90%*'\n } else if(Crxp >= Rrxp + 1000){\n var Mrxp = '*██████████ 100%*'\n }\n \n             // 𝙽iveles\n // Constantes if\n const isImage = type == "imageMessage"\nconst isVideo = type == "videoMessage"\nconst isAudio = type == "audioMessage"\nconst isSticker = type == "stickerMessage"\nconst isContact = type == "contactMessage"\nconst isLocation = type == "locationMessage"\nconst isProduct = type == "productMessage"\nconst isMedia = (type === "imageMessage" || type === "videoMessage" || type === "audioMessage") \ntypeMessage = body.substr(0, 50).replace(/\n/g, "")\nif (isImage) typeMessage = "Image"\nelse if (isVideo) typeMessage = "Video"\nelse if (isAudio) typeMessage = "Audio"\nelse if (isSticker) typeMessage = "Sticker"\nelse if (isContact) typeMessage = "Contact"\nelse if (isLocation) typeMessage = "Location"\nelse if (isProduct) typeMessage = "Product"\nconst isQuotedMsg = type === "extendedTextMessage" && content.includes("textMessage")\nconst isQuotedImage = type === "extendedTextMessage" && content.includes("imageMessage")\nconst isQuotedVideo = type === "extendedTextMessage" && content.includes("videoMessage")\nconst isQuotedDocument = type === "extendedTextMessage" && content.includes("documentMessage")\nconst isQuotedAudio = type === "extendedTextMessage" && content.includes("audioMessage")\nconst isQuotedSticker = type === "extendedTextMessage" && content.includes("stickerMessage")\nconst isQuotedContact = type === "extendedTextMessage" && content.includes("contactMessage")\nconst isQuotedLocation = type === "extendedTextMessage" && content.includes("locationMessage")\nconst isQuotedProduct = type === "extendedTextMessage" && content.includes("productMessage")\n\n\n// ¿El mensaje citado trae una foto o video "normal" (que el /s de siempre ya sabe leer)?\nconst RSMtieneMediaNormal = (q) => !!(q?.imageMessage || q?.videoMessage || q?.viewOnceMessageV2?.message?.imageMessage || q?.viewOnceMessageV2?.message?.videoMessage || q?.viewOnceMessage?.message?.imageMessage || q?.viewOnceMessage?.message?.videoMessage)\n\nconst getFileBuffer = async (mediakey, MediaType) => {\nconst stream = await downloadContentFromMessage(mediakey, MediaType)\nlet buffer = Buffer.from([])\nfor await(const chunk of stream) {\nbuffer = Buffer.concat([buffer, chunk]) }\nreturn buffer}\n\n\n\n// 🖼️ Devuelve la imagen que mandaron con el comando o la imagen respondida (o null)\nconst obtenerImagenDelMensaje = async () => {\n  try {\n    const citado = info.message?.extendedTextMessage?.contextInfo?.quotedMessage\n    const img = info.message?.imageMessage\n      || citado?.imageMessage\n      || citado?.viewOnceMessageV2?.message?.imageMessage\n      || citado?.viewOnceMessage?.message?.imageMessage\n      || info.message?.viewOnceMessageV2?.message?.imageMessage\n    if (!img) return null\n    return await getFileBuffer(img, 'image')\n  } catch (e) {\n    console.log('Error leyendo imagen:', e.message)\n    return null\n  }\n}\n\n//funcion para mencionar \n\nconst obtenerMencionado = (info) => {\n    const context = info.message?.extendedTextMessage?.contextInfo\n        || info.message?.contextInfo\n        || null;\n\n    if (context?.mentionedJid && context.mentionedJid.length > 0) {\n        return context.mentionedJid[0];\n    }\n\n    if (context?.participant) {\n        return context.participant;\n    }\n\n    return null;\n};\n\n     //  Time\nconst runtime = function(seconds) {\n    seconds = Number(seconds);\n    const days = Math.floor(seconds / (3600 * 24));\n    const hours = Math.floor((seconds % (3600 * 24)) / 3600);\n    const minutes = Math.floor((seconds % 3600) / 60);\n    const remainingSeconds = Math.floor(seconds % 60); // Utilizando Math.floor() para asegurar que los segundos sean enteros\n    const parts = [];    \n    if (days > 0) {\n        parts.push(days + (days === 1 ? " 𝙳𝙸𝙰" : " 𝙳𝙸𝙰𝚂"));\n    }\n    if (hours > 0) {\n        parts.push(hours + (hours === 1 ? " 𝙷𝙾𝚁𝙰" : " 𝙷𝙾𝚁𝙰𝚂"));\n    }\n    if (minutes > 0) {\n        parts.push(minutes + (minutes === 1 ? "  𝙼𝙸𝙽𝚄𝚃𝙾" : " 𝙼𝙸𝙽𝚄𝚃𝙾𝚂"));\n    }\n   if (remainingSeconds > 0) {\n    parts.push(remainingSeconds + (remainingSeconds === 1 ? " 𝚂𝙴𝙶𝚄𝙽𝙳𝙾" : " 𝚂𝙴𝙶𝚄𝙽𝙳𝙾𝚂"));\n    }    \n    return parts.join(', ');\n}\n\n  // Respuesta\n     const respuesta = {\n  admin: "『 🚫 𝒏𝒐 𝒆𝒓𝒆𝒔 𝒖𝒏 𝒂𝒅𝒎𝒊𝒏 』",\n  botadmin: "『 ⚠️ 𝒆𝒍 𝒃𝒐𝒕 𝒅𝒆𝒃𝒆 𝒕𝒆𝒏𝒆𝒓 𝒑𝒆𝒓𝒎𝒊𝒔𝒐 𝒅𝒆 𝒂𝒅𝒎𝒊𝒏 』",\n  grupos: "『 💬 𝒄𝒐𝒎𝒂𝒏𝒅𝒐 𝒅𝒊𝒔𝒑𝒐𝒏𝒊𝒃𝒍𝒆 𝒔𝒐𝒍𝒐 𝒆𝒏 𝒈𝒓𝒖𝒑𝒐𝒔 』",\n  vacio: "『 ❓ 𝒆𝒔𝒄𝒓𝒊𝒃𝒆 𝒂𝒍𝒈𝒐, 𝒏𝒐 𝒑𝒖𝒆𝒅𝒐 𝒂𝒅𝒊𝒗𝒊𝒏𝒂𝒓 』",\n  miowner: "『 ⛔ 𝒏𝒐 𝒆𝒓𝒆𝒔 𝒎𝒊 𝒄𝒓𝒆𝒂𝒅𝒐𝒓 』",\n\n  registro: `\n╔════◇◆◇════╗\n💬 ❝ 𝑷𝒓𝒊𝒎𝒆𝒓𝒐 𝒅𝒆𝒃𝒆𝒔 𝒓𝒆𝒈𝒊𝒔𝒕𝒓𝒂𝒓𝒕𝒆 🤔 ¡𝑬𝒔 𝒇𝒂𝒄𝒊𝒍! 😄 ❞\n💬 ❝ 𝑬𝒔𝒄𝒓𝒊𝒃𝒆:  .𝒓𝒆𝒈 ❞\n╚════◇◆◇════╝\n`,\n\n  yaregistro: `\n╔══════◇◆◇══════╗\n💬 ❝ 𝑳𝒐 𝒍𝒂𝒎𝒆𝒏𝒕𝒐, 𝒚𝒂 𝒆𝒔𝒕𝒂́𝒔 𝒓𝒆𝒈𝒊𝒔𝒕𝒓𝒂𝒅𝒐 🗒 ❞\n╚══════◇◆◇══════╝\n`,\n\n  coins: `『 💰 ᴄᴏɪɴs ɪɴsᴜғɪᴄɪᴇɴᴛᴇs @${sender.split('@')[0]} 』`\n}\n\n \n   // Verificados\n const SvnC = {key : {participant : '0@s.whatsapp.net'},message : {contactMessage : {displayName : `${pushname}`}}};\n \n  // Funciones para crear códigos de 6 Digitos\n  \n  function generarCodigo() {\n    const caracteres = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789';\n    let codigo = '';\n    for (let i = 0; i < 6; i++) {\n        const indice = Math.floor(Math.random() * caracteres.length);\n        codigo += caracteres.charAt(indice);\n    }\n    return codigo;\n}\n\n\n // MENSAJES EN CONSOLA\n \n// comando pv\nif (!isGroup && isCmd) console.log( '
+  ╔─━━━━ ', color(' 𝗖𝗠𝗗 「 𝗨𝗦𝗨𝗔𝗥𝗜𝗢 」','blue'), '━━━━─╗','
+',\ncolor(' GRUPO :','lime'),color(groupName,'cyan'),'
+',\ncolor(' NOMBRE :','lime'),color(pushname,'cyan'),'
+',\ncolor(' COMANDO :','lime'),color(comando,'cyan'),'
+',\ncolor(' HORA :','lime'),color(hora,'cyan'),'
+',\ncolor(' DATOS :','lime'),color(data,'cyan'),'
+',color(' ╚─━━━━━━ '),color ('𝗘𝗹𝗶𝘀𝘃𝗮𝗻 | 𝗥𝘆𝘂𝗸','red'), '━━━━━─╝')\n\n//pv\nif (!isCmd && !isGroup) console.log( '
+  ╔─━━━━━', color(' 𝗖𝗛𝗔𝗧 「 𝗕𝗢𝗧 」','blue'), '━━━━━─╗','
+',\ncolor(' GRUPO :','lime'),color(groupName,'cyan'),'
+',\ncolor(' NOMBRE :','lime'),color(pushname,'cyan'),'
+',\ncolor(' MENSAJE :','lime'),color(budy,'cyan'),'
+',\ncolor(' HORA :','lime'),color(hora,'cyan'),'
+',\ncolor(' DATOS :','lime'),color(data,'cyan'),'
+',color(' ╚─━━━━━━━━ '),color ('【✔】 ','red'), '━━━━━━━━━─╝')\n\n//comando grupo\nif (isCmd && isGroup) console.log( '
+  ╔─━━━ ', color('  𝗖𝗠𝗗「 𝗨𝗦𝗨𝗔𝗥𝗜𝗢 」','blue'), '━━━─╗','
+',\ncolor(' GRUPO :','lime'),color(groupName,'cyan'),'
+',\ncolor(' NOMBRE :','lime'),color(pushname,'cyan'),'
+',\ncolor(' COMANDO :','lime'),color(comando,'cyan'),'
+',\ncolor(' HORA :','lime'),color(hora,'cyan'),'
+',\ncolor(' DATOS :','lime'),color(data,'cyan'),'
+',color(' ╚─━━━━━━ '),color ('𝗘𝗹𝗶𝘀𝘃𝗮𝗻 | 𝗥𝘆𝘂𝗸','red'), '━━━━━─╝')\n\n//mensaje grupo\nif (!isCmd && isGroup) console.log( '
+  ╔─━━━━━', color(' 𝗖𝗛𝗔𝗧「 𝗕𝗢𝗧 」','blue'), '━━━━━─╗','
+',\ncolor(' GRUPO :','lime'),color(groupName,'cyan'),'
+',\ncolor(' NOMBRE :','lime'),color(pushname,'cyan'),'
+',\ncolor(' MENSAJE :','lime'),color(budy,'cyan'),'
+',\ncolor(' HORA :','lime'),color(hora,'cyan'),'
+',\ncolor(' DATOS :','lime'),color(data,'cyan'),'
+',color(' ╚─━━━━━━━━━ '),color ('【✔】 ','red'), '━━━━━━━━━─╝')\n   \n  \n   expiredClaim();\n expiredMinar()\nexpiredAttp()\nexpiredEmoji()\nexpiredEve()\nexpiredDayli()\nexpiredPescar()\nexpiredRuleta()\n//ban grupo\n// En un grupo baneado el bot no responde... salvo al dueño para que pueda usar /unbangp\nif(isBanGp && !(isOwner && comando === 'unbangp')) {\nreturn\n}\n      // antiprivado\nif(isAntipv && !isGroup && !isOwner){\nNaufra.updateBlockStatus(sender, 'block')\n}\n\n// 🔇 Aplica el silencio del comando .mute: si el que escribe está silenciado en\n// este grupo, se le borra el mensaje (menos si ya venció el tiempo, ahí se le\n// levanta el silencio automáticamente).\nif (isGroup) {\n  const grupoSilenciado = muted.find(g => g.jid === from)\n  if (grupoSilenciado && grupoSilenciado.numbers.includes(sender)) {\n    const limiteMute = (grupoSilenciado.untils && grupoSilenciado.untils[sender]) || 0\n    if (Date.now() < limiteMute) {\n      try {\n        await Naufra.sendMessage(from, { delete: { remoteJid: from, fromMe: false, id: info.key.id, participant: sender } })\n      } catch (e) {}\n      return\n    } else {\n      grupoSilenciado.numbers = grupoSilenciado.numbers.filter(u => u !== sender)\n      if (grupoSilenciado.untils) delete grupoSilenciado.untils[sender]\n      fs.writeFileSync('./settings/Grupo/Json/muted.json', JSON.stringify(muted, null, 2))\n    }\n  }\n}\n\n// 🚫 ANTILINK — en la V5 estaba dentro de los comandos y solo revisaba mensajes\n// que empezaban con el prefijo, por eso casi nunca funcionaba.\n{\n/// 🚫 ANTILINK MEJORADO CON DEPURACIÓN Y COMPATIBILIDAD LID/JID\n\nconst { jidNormalizedUser } = require("@whiskeysockets/baileys")\nconst texto = (budy || "").toLowerCase()\n\nif (isGroup && isAntiLink && !isBot && !isGroupAdmins && !isOwner) { // !isBot: que no se expulse a sí mismo por sus propios links\n  if (texto.includes(".com") || texto.includes("http://") || texto.includes("https://")) {\n    console.log("⚠️ Enlace detectado:", texto)\n\n    const groupMetadata = await Naufra.groupMetadata(from)\n    const botIsAdmin = groupMetadata.participants.find(p => p.id === owner && p.admin)\n    if (!isBotGroupAdmins) return enviar("⚠️ No soy administrador, no puedo expulsar.")\n\n    const member = groupMetadata.participants.find(p => p.id === sender)\n    if (!member) return console.log("⚠️ El usuario ya no está en el grupo.")\n\n    const Kick = jidNormalizedUser(sender)\n    console.log("👞 Intentando expulsar a:", Kick)\n\n    try {\n      console.log("🗑️ Eliminando mensaje...")\n      await Naufra.sendMessage(from, { \n        delete: { remoteJid: from, fromMe: false, id: info.key.id, participant: sender } \n      })\n\n      console.log("🚷 Expulsando usuario...")\n      const result = await Naufra.groupParticipantsUpdate(from, [Kick], "remove")\n      console.log("✅ Resultado expulsión:", result)\n\n      await enviar(`🚫 Se detectó un link prohibido, el usuario @${sender.split("@")[0]} fue eliminado`, { mentions: [sender] })\n\n    } catch (err) {\n      console.log("❌ Error al ejecutar antilink:")\n      console.log("Mensaje:", err.message)\n      console.log("Stack completo:", err)\n      await enviar(`⚠️ No se pudo expulsar a @${sender.split("@")[0]}.\nMotivo: ${err.message}`, { mentions: [sender] })\n    }\n  }\n}\n}\n\n// 🎮 ZONA DE JUEGOS: jugadas escritas sin prefijo ("acepto", "BANG", "yo", "pasar", números del tablero…)\nif (!isCmd && botActivo && !(isModoAdmin && !isGroupAdmins && !isOwner)) {\n  if (await Temas.escuchar({\n    Naufra, info, from, sender, pushname, prefixo,\n    // Texto del mensaje aunque venga en otro formato (mensajes temporales, etc.)\n    budy: budy || body || info.message?.conversation || info.message?.extendedTextMessage?.text ||\n      info.message?.ephemeralMessage?.message?.conversation || info.message?.ephemeralMessage?.message?.extendedTextMessage?.text || '',\n    isGroup, isGroupAdmins, isOwner, groupMembers, misIds: _idsDelQueEscribe,\n    addXp, addkoin, delkoin, MoneyOfSender, respuesta\n  })) return\n}\n\nif (!isCmd) return;\n\n// INICIO DE COMANDOS\n//solo funciona si está activado el bot\n// Si el grupo está en modo admin y el usuario no es admin ni owner, se bloquea su acceso\nif (isModoAdmin && !isGroupAdmins && !isOwner) return;\nif (!botActivo && !isOwner) return\n\n// 🔑 COMANDOS QUE USAN LA API OFICIAL (api.naufrabot.com)\n// Si el dueño todavía no puso su NAUFRA_KEY en settings.json, en vez de dar\n// un error raro, el bot explica cómo conseguir la clave.\nconst comandosConApi = [\n  'miapi', 'apikey', 'attp', 'attp2', 'attp3', 'attp4', 'attp5', 'attp6', 'ship',\n  'gpt', 'gpt4', 'openai', 'chatgpt', 'ia', 'llama', 'meta', 'simi', 'infocomando', 'infocmd',\n  'ytsearch', 'play', 'play2', 'playvideo', 'ytmp4', 'playdoc', 'fb', 'facebook', 'tiktok', 'x', 'twitter',\n  'mediafire', 'instagram', 'pinterest', 'pin', 'descargarapk', 'apk',\n  'horoscopo', 'wikipedia', 'wiki', 'google', 'g', 'clima', 'tiempo', 'mareas', 'marea',\n  'hd', 'fullhd', 'remini', 'mejorar', 'removebg', 'quitarfondo', 'sinfondo',\n  'imagine', 'imaginar', 'dalle', 'crearimagen', 'buscarsticker', 'stickersearch', 'ssearch',\n  'perfilff', 'ffinfo', 'ff', 'clanff', 'infoclan'\n]\nif (comandosConApi.includes(comando) && !tieneApiKey()) {\n  return enviar(`🔑 *Este comando necesita la API oficial de NaufraBot*\n\nEl dueño del bot todavía no colocó su *API Key*.\n👑 Dueño: escribe *${prefixo}setclave TU_CLAVE* (o ponla en settings/settings.json, campo NAUFRA_KEY).\n\n🌐 Consigue tu clave aquí: https://api.naufrabot.com\n📚 Escribe *${prefixo}comprarapi* para ver los pasos.`)\n}\n\n// 🎮 JUEGOS TEMÁTICOS (Remielle / ZZZ y Dandy's World)
+// Si el comando es de estos juegos, se atiende en Games/Js/temas.js y aquí termina.
+if (await Temas.manejar({
+  Naufra, info, from, sender, pushname, comando, args, q, prefixo,
+  isGroup, isReg, isGroupAdmins, isOwner, enviar, respuesta,
+  addXp, addkoin, delkoin, MoneyOfSender, groupMembers, misIds: _idsDelQueEscribe, budy
+})) return
+
+switch(comando) {
+
+
+
+// ══════════════════════════════════════════════════════════
+// 📦 COMANDOS: COMANDOS DE PRUEBA (bien para copiar y pegar cuando quieras crear uno nuevo)
+// ══════════════════════════════════════════════════════════
+case 'prueba':
+enviar(`Este es un comando de prueba 🌟🌟\n\n......`);
+break
+
+case 'comando2':
+enviar(`🧩Este es un comando nuevo`);
+break
+//Comandos owner
+
+
+  
+
+// ══════════════════════════════════════════════════════════
+// 📦 COMANDOS: SOLO DUENO / API Y CONTROL DEL BOT (encender, apagar, prefijo, reiniciar)
+// ══════════════════════════════════════════════════════════
+// 🔑 Guardar la API key desde WhatsApp (útil en los bots conectados por la página)
+case 'setclave': case 'setkey': case 'setapikey': {
+  if (!isOwner) return enviar(respuesta.miowner)
+  const nueva = String(args[0] || '').trim()
+  if (nueva.length < 4) return enviar(`🔑 Uso: *${prefixo}setclave TU_CLAVE*\nConsíguela en https://api.naufrabot.com`)
+  try {
+    const cfg = JSON.parse(fs.readFileSync('./settings/settings.json', 'utf8'))
+    cfg.NAUFRA_KEY = nueva
+    fs.writeFileSync('./settings/settings.json', JSON.stringify(cfg, null, 2))
+    NAUFRA_KEY = nueva
+  } catch (e) { return enviar('❌ No pude guardar la clave: ' + e.message) }
+  // Borramos el mensaje con la clave para que no quede a la vista en el grupo
+  try { await Naufra.sendMessage(from, { delete: info.key }) } catch (e) {}
+  enviar('✅ *API key guardada.* Ya funcionan las descargas y comandos con 🔑.\nRevisa tu saldo con *' + prefixo + 'miapi*')
+}
+break
+
+case 'miapi':
+case 'apikey': {
+
+try{
+
+const apiURL = `${APINAUFRA}/api/keyinfo?apikey=${NAUFRA_KEY}`;
+
+const data = await fetchJson(apiURL);
+
+if(!data.status){
+return enviar("❌ Error consultando API");
+}
+
+enviar(`🔑 *INFORMACIÓN DE API*\n\n👤 Usuario: ${data.usuario}\n\n📊 Requests usadas: ${data.usadas}\n📦 Límite total: ${data.limite}\n\n⚡ Restantes: ${data.restantes}\n\n🌐 API: api.naufrabot.com`);
+
+}catch(e){
+
+console.log(e)
+
+enviar("❌ Error consultando API")
+
+}
+
+}
+break;
+  
+  
+  case 'menu':
+
+// ══════════════════════════════════════════════════════════
+// 📦 COMANDOS: MENU PRINCIPAL
+// ══════════════════════════════════════════════════════════
+case 'help': {
+    if (!isGroup) return;
+    if (!isReg) return enviar(respuesta.registro);
+
+    const Mnu = Menu(timeFt, Bot, prefixo, sender, groupName, groupMembers);
+
+    // Enviar imagen del menú completa
+    await Naufra.sendMessage(from, {
+        image: { url: JpgBot },
+        caption: Mnu,
+        mentions: [sender]
+    }, { quoted: info });
+}
+break;
+
+case 'boton': 
+case 'botonon':
+case 'encenderbot':
+  if (!isOwner) return enviar(respuesta.miowner)
+  if (botActivo) return enviar('✅ El bot ya está encendido.')
+  guardarEstadoBot(true)
+  enviar('🤖 El bot ha sido *ACTIVADO* y volverá a responder a los comandos.')
+break
+
+case 'botoff':
+case 'apagabot':
+case 'offbot':
+  if (!isOwner) return enviar(respuesta.miowner)
+  if (!botActivo) return enviar('⚠️ El bot ya estaba apagado.')
+  guardarEstadoBot(false)
+  enviar('😴 El bot ha sido *DESACTIVADO* y dejará de responder a los comandos.')
+break
+
+case 'setprefix':
+case 'setprefijo': {
+if (!isOwner) return enviar(respuesta.miowner)
+
+if (!q) {
+return enviar(`✏️ Escribe un nuevo prefijo.\n\nEjemplo:\n${prefixo}setprefix !\n\n📌 Prefijo actual: ${prefixo}`)
+}
+
+try {
+const nuevoPrefijo = q.trim()
+
+if (nuevoPrefijo.length > 3) {
+return enviar("❌ El prefijo no puede tener más de 3 caracteres.")
+}
+
+const settingsPath = "./settings/settings.json"
+const settings = JSON.parse(fs.readFileSync(settingsPath))
+
+settings.prefijo = nuevoPrefijo
+
+fs.writeFileSync(settingsPath, JSON.stringify(settings, null, 2))
+
+// Cambiar el prefijo en memoria (sin reiniciar)
+prefixo = nuevoPrefijo
+
+enviar(`✅ Prefijo cambiado correctamente.\n\n🔹 Nuevo prefijo: *${prefixo}*\n\n🚀 Ya puedes usar el nuevo prefijo.`)
+
+} catch (e) {
+console.log(e)
+enviar("❌ Error al cambiar el prefijo.")
+}
+}
+break
+
+
+case 'antiprivado':
+case 'antipv':{
+if(!isOwner) return enviar(respuesta.miowner)
+if(args[0]=== 'on' ){
+if(isAntipv) return enviar('El anti-privado ya esta activo')
+Antipv.push('activo')
+fs.writeFileSync('./settings/Grupo/Json/chat.json' , JSON.stringify(Antipv))
+enviar('Anti-privado activado exitosamente')
+} else if(args[0] === 'off'){
+if(!isAntipv) return enviar('El anti-privado ya estaba desactivado')
+Antipv.splice(Antipv.indexOf('activo'), 1)
+fs.writeFileSync('./settings/Grupo/Json/chat.json' , JSON.stringify(Antipv))
+enviar('Anti-privado desactivado exitosamente')
+} else {
+enviar('on para activar y off para desactivar')
+}
+}
+break 
+
+
+
+// 👁️ VISTA ÚNICA (nueva versión, traída del bot VIP)
+// Antes se reenviaba el enlace cifrado y fallaba. Ahora se descarga y descifra el archivo.
+case 'revelar': case 'rvo': case 'rvisu': case 'revelarvisu': case 'open': {
+  if (isGroup) {
+    if (!isGroupAdmins && !isOwner) return enviar(respuesta.admin || '⛔ Solo los admins pueden usar este comando.')
+    if (!gruposVistaUnica().includes(from) && !isOwner) return enviar(`❌ Revelar vista única está desactivado en este grupo.\nUn admin lo activa con *${prefixo}x9visuunica 1*`)
+  } else if (!isOwner) return enviar(respuesta.miowner)
+
+  const ctxVU = info.message?.extendedTextMessage?.contextInfo
+  if (!ctxVU?.stanzaId) return enviar('⚠️ *Responde* a la foto, video o audio de *vista única* con este comando.')
+  try {
+    const r = await VU.obtener(Naufra, ctxVU.stanzaId, ctxVU.quotedMessage, from, ctxVU.participant)
+    if (!r || r.sinMedia) return enviar('❌ Responde a una *foto, video o audio* de vista única.')
+    if (r.noEntregada) return enviar(VU.explicarFallo(r, prefixo, isOwner))
+    if (r.caducada || !r.buffer) return enviar('⌛ Esa vista única ya no se puede recuperar (ya la abrieron o pasó mucho tiempo).\n💡 Con *' + prefixo + 'x9visuunica 1* el bot guarda las nuevas apenas llegan.')
+    const etiqueta = '👁️ *VISTA ÚNICA REVELADA*'
+    if (r.tipo === 'image') await Naufra.sendMessage(from, { image: r.buffer, caption: (r.caption ? r.caption + '\n\n' : '') + etiqueta }, { quoted: info })
+    else if (r.tipo === 'video') await Naufra.sendMessage(from, { video: r.buffer, mimetype: r.mimetype || 'video/mp4', caption: (r.caption ? r.caption + '\n\n' : '') + etiqueta }, { quoted: info })
+    else await Naufra.sendMessage(from, { audio: r.buffer, mimetype: r.mimetype || 'audio/ogg; codecs=opus', ptt: true }, { quoted: info })
+  } catch (e) {
+    console.log('❌ Error al revelar vista única:', e)
+    enviar('❌ Ocurrió un error al revelar el contenido.')
+  }
+}
+break
+
+// 👁️ Activar / desactivar el guardado de vistas únicas en el grupo
+case 'x9visuunica': case 'x9vistaunica': case 'vistaunica': {
+  if (!isGroup) return enviar('👥 Este comando es para grupos.')
+  if (!isGroupAdmins && !isOwner) return enviar(respuesta.admin || '⛔ Solo los admins pueden usar este comando.')
+  const lista = gruposVistaUnica()
+  if (args[0] === '1') {
+    if (lista.includes(from)) return enviar('✅ Ya estaba activado.')
+    lista.push(from); fs.writeFileSync(vistaUnicaPath, JSON.stringify(lista, null, 2))
+    enviar(`👁️ *Vista única activada.*\nDesde ahora el bot guarda cada vista única al llegar (24 h), y los admins la pueden ver con *${prefixo}revelar* respondiéndola. También sirve para hacer sticker con *${prefixo}s*.\n\n${_conexion.info.efectivo === 'web' ? `⚠️ El bot está en modo *WhatsApp Web* y así WhatsApp no le manda las vistas únicas. El dueño debe usar *${prefixo}modoconexion android*.` : '✅ Modo de conexión: ' + _conexion.texto()}`)
+  } else if (args[0] === '0') {
+    if (!lista.includes(from)) return enviar('❌ Ya estaba desactivado.')
+    fs.writeFileSync(vistaUnicaPath, JSON.stringify(lista.filter(x => x !== from), null, 2))
+    enviar('🙈 Vista única desactivada en este grupo.')
+  } else enviar(`*${prefixo}x9visuunica 1* para activar · *${prefixo}x9visuunica 0* para desactivar\nAhora: ${lista.includes(from) ? '✅ activado' : '❌ desactivado'}`)
+}
+break
+
+// 📡 Cambiar cómo se conecta el bot (web / android / business)
+case 'modoconexion': case 'modoconexión': {
+  if (!isOwner) return enviar(respuesta.miowner)
+  const _modo = String(args[0] || '').toLowerCase()
+  const rec = VU.recepcion
+  const diagnostico = `📊 *Diagnóstico de vistas únicas* (desde que el bot inició):\n• Con contenido: *${rec.conContenido}*\n• Vacías: *${rec.vacias}*\n${rec.vacias && !rec.conContenido ? '→ WhatsApp *no* le está entregando las vistas únicas al bot.' : rec.conContenido ? '→ ✅ Las vistas únicas llegan bien.' : '→ Todavía no llegó ninguna. Pide que te manden una para probar.'}`
+  if (!['android', 'web', 'business'].includes(_modo)) return enviar(`📡 *MODO DE CONEXIÓN*\nAhora: *${_conexion.texto()}*\nBaileys: *${_conexion.info.version || '?'}* ${_conexion.info.soportaAndroid ? '✅ soporta Android' : '❌ no soporta Android (ejecuta *npm install*)'}\nTeléfono principal: *${_conexion.esBusiness() ? 'WhatsApp Business' : (_conexion.info.telefono || 'desconocido')}*\n\n${diagnostico}\n\n*${prefixo}modoconexion android* → para que lleguen las vistas únicas (si tu número es Business se ajusta solo)\n*${prefixo}modoconexion web* → volver a como estaba`)
+  if (_modo !== 'web' && !_conexion.info.soportaAndroid) return enviar(`❌ Tu Baileys (*${_conexion.info.version || '?'}*) no soporta el modo Android. Ejecuta *npm install* y reinicia.`)
+  if (_modo === _conexion.info.modo) return enviar(`Ya está en modo *${_conexion.texto()}*.\n\n${diagnostico}`)
+  try {
+    const cfg = JSON.parse(fs.readFileSync('./settings/settings.json', 'utf8'))
+    cfg.modo_conexion = _modo
+    fs.writeFileSync('./settings/settings.json', JSON.stringify(cfg, null, 2))
+  } catch (e) { return enviar('❌ No pude guardar el ajuste: ' + e.message) }
+  await enviar(`✅ Modo *${_modo}* guardado. *Me reinicio en 5 segundos.*\n\nDespués:\n1️⃣ Pide que te manden una vista única y prueba *${prefixo}revelar*.\n2️⃣ Si sigue sin llegar, mira *${prefixo}modoconexion*. Si dice que llegan *vacías*, hay que vincular otra vez una sola vez: apaga el bot, borra la carpeta *session* y vincúlalo de nuevo.\n\nSi algo falla al conectar: *${prefixo}modoconexion web* (o pon "modo_conexion": "web" en settings/settings.json).`)
+  setTimeout(() => process.exit(0), 5000)
+}
+break
+
+case 'reiniciar': {
+    console.log("=== DEBUG REINICIAR ===");
+    console.log("Número que ejecuta el comando:", sender);
+    console.log("Número(s) configurados como owner:", global.owner || owner || "No definido");
+    console.log("¿Es owner?:", isOwner);
+
+    if (!isOwner) return enviar(respuesta.miowner);
+
+    enviar('𝚁𝙴𝙸𝙽𝙸𝙲𝙸𝙰𝙽𝙳𝙾, 𝙰𝙶𝚄𝙰𝚁𝙳𝙴 𝚄𝙽 𝙼𝙾𝙼𝙴𝙽𝚃𝙾 ');
+    setTimeout(async () => {
+        console.log("Reiniciando el bot...");
+        process.exit(0);
+    }, 1000);
+}
+break;
+
+
+//información 
+
+case 'infobot': case 'ping': {
+if (!isGroup) return
+let timestamp = speed()
+let latensi = speed() - timestamp
+uptime = process.uptime()
+botinfo = `\n╔═【 𝑰𝒏𝒇𝒐 𝒅𝒆𝒍 𝑩𝒐𝒕 】═╗\n⏰  𝐇𝐎𝐑𝐀  »  ${time}\n📅  𝐅𝐄𝐂𝐇𝐀 »  ${data}\n🤖  𝐍𝐎𝐌𝐁𝐑𝐄 »  ${Bot}\n🔰  𝐏𝐑𝐄𝐅𝐈𝐉𝐎 »  𝓜𝓾𝓵𝓽𝓲𝓹𝓻𝓮𝓯𝓲𝓳𝓸\n⚡  𝐕𝐄𝐋𝐎𝐂𝐈𝐃𝐀𝐃 »  ${latensi.toFixed(4)} seg\n📲  𝐃𝐈𝐒𝐏𝐎𝐒𝐈𝐓𝐈𝐕𝐎 »  ${deviceType}\n⏳  𝐄𝐍 𝐋𝐈𝐍𝐄𝐀 »  ${runtime(uptime)}\n💾  𝐌𝐄𝐌𝐎𝐑𝐈𝐀 »  ${(process.memoryUsage().heapUsed / 1024 / 1024).toFixed(2)}MB / ${Math.round(require('os').totalmem / 1024 / 1024)}MB\n👤  𝐔𝐒𝐔𝐀𝐑𝐈𝐎 »  ${pushname}\n╚══❖═══════❖══╝\n`
+Naufra.sendMessage(from, { image: { url: JpgBot }, caption: botinfo }, { quoted: info })
+}
+break 
+
+case 'botcompleto':
+case 'bot':
+enviar(`💫 ¿𝙌𝙪𝙞𝙚𝙧𝙚𝙨 𝙪𝙣 𝙗𝙤𝙩 𝙘𝙤𝙢𝙥𝙡𝙚𝙩𝙤 𝙘𝙤𝙣 𝙨𝙪𝙥𝙚𝙧 𝙁𝙪𝙣𝙘𝙞𝙤𝙣𝙚𝙨? 🤖\n\n*[💡]  ᴏɴʟɪɴᴇ 24/7*\n*[💡]  sᴏᴘᴏʀᴛᴇ 100% ᴅɪsᴘᴏɴɪʙʟᴇ*\n*[💡]  ᴏʀɢᴀɴɪᴄᴇ sᴜ ɢʀᴜᴘᴏ*\n*[💡]  ᴀᴅᴍɪɴɪsᴛʀᴇ sᴜ ɢʀᴜᴘᴏ*\n*[💡]  ᴘʀᴏᴛᴇᴊᴀ sᴜ ɢʀᴜᴘᴏ*\n*[💡]  ᴠᴇᴜʟᴠᴀ sᴜ ɢʀᴜᴘᴏ ᴍᴀs ᴀᴄᴛɪᴠᴏ*\n\n  𝙋𝙍𝙀𝘾𝙄𝙊𝙎 𝙋𝘼𝙍𝘼 𝙀𝙇 𝘼𝙇𝙌𝙐𝙄𝙇𝙀𝙍 𝘿𝙀𝙇 𝘽𝙊𝙏\n\n*┠💵⃟ꦿ〢* ᴘʟᴀɴ ǫᴜɪɴᴄᴇɴᴀʟ (15 dias): USD$ 1,50\n    \n*┠💵⃟ꦿ〢* ᴘʟᴀɴ ᴍᴇɴsᴜᴀʟ (30 dias): USD$ 2,90 ⭐(ᴍᴀs ᴘᴏᴘᴜʟᴀʀ)\n\n*┠💵⃟ꦿ〢* ᴘʟᴀɴ sᴇᴍᴇsᴛʀᴀʟ (180 dias): USD$ 13,90\n\n*┠💵⃟ꦿ〢* ᴘʟᴀɴ ᴀɴᴜᴀʟ (360 dias): USD$ 28,90\n\n*┠💵⃟ꦿ〢* ʙᴏᴛ ᴘᴇʀᴢᴏɴᴀʟɪᴢᴀᴅᴏ (30 dias): USD$ 5,90 ⭐(ᴘᴏᴘᴜʟᴀʀ)\n\n\n╚═════❖•ೋ° 🌟 °ೋ•❖═════╝\n\n*__________🔒 𝙋𝙍𝙊𝙏𝙀𝘾𝘾𝙄𝙊𝙉𝙀𝙎 🔒__________*\n\n*[🔐] ANTI-LINK*\n*[🔐] ANTI-FAKE*\n*[🔐] ANTI-CONTACTO*\n*[🔐] ANTI-LOCALIZACION*\n*[🔐] ANTI-DOCUMENTO*\n*[🔐] ANTI-VIDEO*\n*[🔐] ANTI-IMAGEN*\n*[🔐] ANTI-AUDIO*\n*[🔐] ANTI-VIEWONCE*\n\n*_________🔧 𝙍𝙀𝘾𝙐𝙍𝙎𝙊𝙎 🔧__________*\n*[🛠️] ᴄʀᴇᴀʀ sᴛɪᴄᴋᴇʀs*\n*[🛠️] ᴅᴇsᴄᴀʀɢᴀʀ ᴍᴜsɪᴄᴀs*\n*[🛠️] ᴅᴇsᴄᴀʀɢᴀʀ ᴠɪᴅᴇᴏs*\n*[🛠️] ᴀʙʀɪʀ ʏ ᴄᴇʀʀᴀʀ ɢʀᴜᴘᴏ ᴄᴏɴ ᴛɪᴇᴍᴘᴏ*\n*[🛠️] ʙᴀɴ ʏ ᴋɪᴄᴋ*\n*[🛠️] ᴊᴜᴇɢᴏs*\n*[🛠️] ᴄᴏᴍᴀɴᴅᴏs +🔞*\n\n\n*_________👑 𝘾𝙊𝙉𝙏𝙍𝘼𝙏𝙀 👑__________*\n[🔥] *Puedes contratar el bot directamente desde nuestra pagina web oficial*👇\n[💬] https://naufrabot.com/`);
+break
+
+case 'personalizarbot': {
+
+let texto = `🤖 *PERSONALIZAR NAUFRABOT BASE*\n\nEste bot es *100% editable*, puedes modificarlo completamente a tu gusto.\n\n📚 *Pasos para personalizar el bot*\n\n1️⃣ Cambiar nombre del bot\nEdita el nombre en el archivo principal del bot.\n\n2️⃣ Cambiar prefijo\nPuedes cambiar el prefijo de comandos fácilmente.\n\n3️⃣ Cambiar mensajes\nTodos los mensajes del bot son editables.\n\n4️⃣ Cambiar logo o foto\nPuedes poner tu propia imagen o marca.\n\n5️⃣ Agregar o quitar comandos\nEl bot es modular, puedes modificar las *case*.\n\n6️⃣ Configurar APIs\nAlgunos comandos necesitan API externa.\n\n7️⃣ Personalizar menú\nPuedes editar el menú principal.\n\n🎥 *Tutoriales completos en YouTube*\n\nHe creado *más de 10 videos* explicando cómo personalizar el bot paso a paso 👇\n\n📺 YouTube:\nhttps://youtube.com/playlist?list=PLsjiVxv1dUKw1bKCmvj43AuUDYOm8ghPF&si=NB_u_fSGZx0HhggK\n\nAhí encontrarás guías para:\n\n✔ Personalizar comandos\n✔ Modificar funciones\n✔ Configurar APIs\n✔ Crear nuevos sistemas\n\n🚀 *NAUFRABOT BASE es totalmente personalizable.*\n\n¡Haz tu propia versión del bot!`
+
+await Naufra.sendMessage(from,{ text: texto },{ quoted: info })
+
+}
+break
+
+
+case 'comprarapi': {
+
+let texto = `🌐 *COMPRAR API PARA EL BOT*\n\nAlgunos comandos del bot necesitan *API externa* para funcionar correctamente.\n\nPor ejemplo:\n\n📥 Descargas (YouTube, TikTok, Facebook, Instagram, X, MediaFire, APK)\n🎨 Stickers con texto (attp) y buscador de stickers\n🖼️ Mejorar fotos a HD y quitar fondos\n🤖 Inteligencia artificial (ChatGPT, Llama, imágenes con IA)\n🌦️ Clima y mareas\n🎮 Perfiles y clanes de Free Fire\n🏅 Tarjetas de nivel y ship con imagen\n\nPara usar estas funciones necesitas una *API Key*.\n\n🚀 *API oficial de Naufrabot*\n\nPuedes comprar tu API aquí:\n\n🔗 https://api.naufrabot.com\n\n📚 *Pasos para usar la API*\n\n1️⃣ Crear una cuenta en la web  \n2️⃣ Comprar tu API Key  \n3️⃣ Copiar la API Key  \n4️⃣ Pegarla en la configuración del bot  \n5️⃣ Reiniciar el bot  \n\nDespués de eso los comandos funcionarán correctamente.\n\n✨ *Ventajas de la API*\n\n✔ Respuestas rápidas  \n✔ Alta estabilidad  \n✔ Muchas funciones disponibles  \n✔ Soporte continuo  \n\n🌐 Web oficial:\nhttps://api.naufrabot.com\n\n🚀 *Potencia tu bot con la API oficial de Naufrabot.*`
+
+await Naufra.sendMessage(from,{ text: texto },{ quoted: info })
+
+}
+break
+
+
+
+// ══════════════════════════════════════════════════════════
+// 📦 COMANDOS: REDES SOCIALES Y ENLACES DEL BOT
+// ══════════════════════════════════════════════════════════
+case 'grupos':
+enviar(`🧩 𝙂𝙍𝙐𝙋𝙊 𝙊𝙁𝙄𝘾𝙄𝘼𝙇 𝙋𝘼𝙍𝘼 𝙐𝙎𝘼𝙍 𝙐𝙉 𝘽𝙊𝙏 𝘼𝘾𝙏𝙄𝙑𝙊 24/7 👇\n\n➫https://chat.whatsapp.com/Jd7WKQBsAhkCG4k1SPxK7r?mode=ac_t`);
+break
+
+case 'serdueño':
+case 'sercreador':
+case 'owner':
+case 'serowner':
+enviar(`*🧩 Mira el siguiente vídeo donde te enseño cómo convertirte en dueño del bot y usar los comandos de owner 👇*\n\n➫https://youtu.be/LugjBfJEoiQ?si=Z-qaGhjNdC-p3fGS`);
+break
+
+case 'canal':
+case 'canales':
+enviar(`𝘾𝙖𝙣𝙖𝙡𝙚𝙨 𝙤𝙛𝙞𝙘𝙞𝙖𝙡𝙚𝙨 𝙥𝙖𝙧𝙖 𝙧𝙚𝙘𝙞𝙗𝙞𝙧:\n🌐𝙉𝙤𝙫𝙚𝙙𝙖𝙙𝙚𝙨 \n🌐𝙎𝙤𝙧𝙩𝙚𝙤𝙨\n🌐𝙄𝙣𝙛𝙤𝙧𝙢𝙖𝙘𝙞𝙤𝙣 \n🌐𝘼𝙘𝙩𝙪𝙖𝙡𝙞𝙯𝙖𝙘𝙞𝙤𝙣𝙚𝙨 𝙨𝙤𝙗𝙧𝙚 𝙚𝙡 𝙗𝙤𝙩\n\n*➫ YouTube* \nhttps://youtube.com/@naufrazapp_bots?si=Ie89Ben9B1Mn-jOU\n\n*➫ Sitio web*\nhttps://naufrabot.com/\n\n*➫ Instagram*\nhttps://www.instagram.com/naufrabot_official?igsh=cXFwemd0b213dWl1\n\n*➫ Tik tok*\nhttps://www.tiktok.com/@naufra.zapp?_t=8lMjEw7d9SX&_r=1\n\n*➫ WhatsApp*\nhttps://whatsapp.com/channel/0029Vaz3WoQ6RGJPJQcMXQ14\n`)
+break
+
+
+
+
+case 'serbot':
+    try {
+        const moneybot = `𝗣𝗲𝗻𝘀𝗮𝘀𝘁𝗲 𝗾𝘂𝗲 𝘁𝗲 𝗴𝗲𝗻𝗲𝗿𝗮𝗿𝗶𝗮 𝗲𝗹 𝗖𝗼𝗱𝗶𝗴𝗼 𝗤𝗥, ¿𝗩𝗲𝗿𝗱𝗮𝗱? 😂\n\n𝗟𝗮𝗺𝗲𝗻𝘁𝗮𝗯𝗹𝗲𝗺𝗲𝗻𝘁𝗲, *𝗲𝗻 𝗲𝘀𝘁𝗲 𝗯𝗼𝘁 𝗻𝗼 𝗽𝘂𝗲𝗱𝗲𝘀 𝘀𝗲𝗿 𝘀𝘂𝗯 𝗯𝗼𝘁* 𝗽𝗼𝗿𝗾𝘂𝗲 𝗲𝘀𝗼 𝗰𝗼𝗺𝗽𝗿𝗼𝗺𝗲𝘁𝗲 𝗹𝗼𝘀 𝗿𝗲𝗰𝘂𝗲𝗿𝘀𝗼𝘀 𝗱𝗲𝗹 𝘀𝗲𝗿𝘃𝗶𝗱𝗼𝗿 𝘆 𝗹𝗼 𝗵𝗮𝗰𝗲 𝗺𝗮𝘀 𝗹𝗲𝗻𝘁𝗼.  \n𝗦𝗶 𝗿𝗲𝗮𝗹𝗺𝗲𝗻𝘁𝗲 𝗾𝘂𝗲𝗿𝗲𝘀 𝘀𝗲𝗿 𝘀𝘂𝗯 𝗯𝗼𝘁, 𝗽𝘂𝗲𝗱𝗲𝘀 𝗼𝗯𝘁𝗲𝗻𝗲𝗿 𝗺𝗮𝘀 𝗶𝗻𝗳𝗼𝗿𝗺𝗮𝗰𝗶𝗼𝗻 𝗲𝗻 𝗻𝘂𝗲𝘀𝘁𝗿𝗮 𝗽𝗮𝗴𝗶𝗻𝗮 𝘄𝗲𝗯:  \n🔗 https://naufrabot.com/subbots/`;
+
+        // Enviar el mensaje final
+        await enviar(moneybot);
+
+    } catch (e) {
+        console.error(e);
+        enviar("Error al procesar el comando.");
+    }
+break;
+
+
+//AJUSTES DEL GRUPO
+
+
+// ══════════════════════════════════════════════════════════
+// 📦 COMANDOS: CONFIGURACION DEL GRUPO (bienvenida, ban de grupo, modo admin, antilink, etc.)
+// ══════════════════════════════════════════════════════════
+// ── 👋 BIENVENIDAS Y DESPEDIDAS (V6: cada una por separado) ──
+// /bienvenida 1/0  ·  /despedida 1/0  ·  /setbienvenida texto  ·  /setdespedida texto
+// /setfotobienvenida  ·  /setfotodespedida  ·  /resetbienvenida  ·  /resetdespedida
+// /probarbienvenida  ·  /probardespedida  ·  /avisosadmin 1/0  ·  /configbienvenida
+case 'welcome':
+case 'bienvenida':
+case 'bienvenidas':
+case 'despedida':
+case 'despedidas':
+case 'bye':
+case 'avisosadmin': {
+if (!isGroup) return enviar(respuesta.grupos)
+if (!isGroupAdmins && !isOwner) return enviar(respuesta.admin)
+
+const tipoBv = ['despedida', 'despedidas', 'bye'].includes(comando) ? 'despedida'
+  : comando === 'avisosadmin' ? 'avisosAdmin' : 'bienvenida'
+const nombreBv = { bienvenida: 'La bienvenida', despedida: 'La despedida', avisosAdmin: 'Los avisos de nuevo admin' }[tipoBv]
+const cfgBv = Bienvenidas.obtener(from)
+const opcion = (args[0] || '').toLowerCase()
+
+if (!['1', '0', 'on', 'off'].includes(opcion)) {
+return enviar(`✦ Uso de *${prefixo}${comando}*\n\n${prefixo}${comando} 1 → Activar\n${prefixo}${comando} 0 → Desactivar\n\n📌 Estado actual: ${cfgBv[tipoBv] ? '✅ Activado' : '❌ Desactivado'}\n⚙️ Mira toda la configuración con *${prefixo}configbienvenida*`)
+}
+
+const activar = opcion === '1' || opcion === 'on'
+if (cfgBv[tipoBv] === activar) return enviar(`⚠️ ${nombreBv} ya estaba ${activar ? 'activada' : 'desactivada'} en este grupo.`)
+Bienvenidas.cambiar(from, { [tipoBv]: activar })
+enviar(`${activar ? '✅' : '❌'} ${nombreBv} fue *${activar ? 'ACTIVADA' : 'DESACTIVADA'}* en este grupo.${activar && tipoBv !== 'avisosAdmin' ? `
+
+✏️ Personaliza el texto con *${prefixo}set${tipoBv} tu texto*
+🧪 Pruébala con *${prefixo}probar${tipoBv}*` : ''}`)
+}
+break
+
+case 'setbienvenida':
+case 'setwelcome':
+case 'setdespedida':
+case 'setbye': {
+if (!isGroup) return enviar(respuesta.grupos)
+if (!isGroupAdmins && !isOwner) return enviar(respuesta.admin)
+const esBv = comando === 'setbienvenida' || comando === 'setwelcome'
+if (!q) return enviar(`✏️ Escribe el nuevo texto de la ${esBv ? 'bienvenida' : 'despedida'}.\n\n*Variables que puedes usar:*\n• {usuario} → menciona a la persona\n• {grupo} → nombre del grupo\n• {miembros} → cantidad de miembros\n• {descripcion} → descripción del grupo\n• {hora} · {fecha}\n\n*Ejemplo:*\n${prefixo}${comando} ${esBv ? 'Hola {usuario} 👋 bienvenido a {grupo}, ya somos {miembros}!' : 'Adiós {usuario} 👋 te extrañaremos en {grupo}'}`)
+Bienvenidas.cambiar(from, esBv ? { textoBienvenida: q } : { textoDespedida: q })
+enviar(`✅ Texto de ${esBv ? 'bienvenida' : 'despedida'} guardado.\n🧪 Pruébalo con *${prefixo}probar${esBv ? 'bienvenida' : 'despedida'}*`)
+}
+break
+
+case 'resetbienvenida':
+case 'resetdespedida': {
+if (!isGroup) return enviar(respuesta.grupos)
+if (!isGroupAdmins && !isOwner) return enviar(respuesta.admin)
+const esBv = comando === 'resetbienvenida'
+Bienvenidas.cambiar(from, esBv ? { textoBienvenida: '', imagenBienvenida: '' } : { textoDespedida: '', imagenDespedida: '' })
+enviar(`♻️ La ${esBv ? 'bienvenida' : 'despedida'} volvió al texto e imagen por defecto.`)
+}
+break
+
+case 'setfotobienvenida':
+case 'setfotodespedida': {
+if (!isGroup) return enviar(respuesta.grupos)
+if (!isGroupAdmins && !isOwner) return enviar(respuesta.admin)
+const esBv = comando === 'setfotobienvenida'
+const campo = esBv ? 'imagenBienvenida' : 'imagenDespedida'
+if ((args[0] || '').toLowerCase() === 'quitar') {
+  Bienvenidas.cambiar(from, { [campo]: '' })
+  return enviar('♻️ Imagen quitada, se usará la imagen por defecto.')
+}
+const bufImg = await obtenerImagenDelMensaje()
+if (!bufImg) return enviar(`🖼️ Envía o responde a una imagen con *${prefixo}${comando}*\n\n📌 Esta imagen se usa cuando el usuario no tiene foto de perfil.\n🗑️ Para quitarla: *${prefixo}${comando} quitar*`)
+try {
+  enviar('⏳ Guardando imagen...')
+  const urlImg = await subirImagen(bufImg)
+  Bienvenidas.cambiar(from, { [campo]: urlImg })
+  enviar(`✅ Imagen de ${esBv ? 'bienvenida' : 'despedida'} guardada.`)
+} catch (e) {
+  console.log(e)
+  enviar('❌ No se pudo subir la imagen, intenta de nuevo.')
+}
+}
+break
+
+case 'probarbienvenida':
+case 'testwelcome':
+case 'probardespedida':
+case 'testbye': {
+if (!isGroup) return enviar(respuesta.grupos)
+if (!isGroupAdmins && !isOwner) return enviar(respuesta.admin)
+const esBv = comando === 'probarbienvenida' || comando === 'testwelcome'
+const cfgBv = Bienvenidas.obtener(from)
+const datosBv = { usuario: '@' + sender.split('@')[0], grupo: groupName, miembros: groupMembers.length, descripcion: groupDesc }
+const textoBv = Bienvenidas.rellenar((esBv ? cfgBv.textoBienvenida : cfgBv.textoDespedida) || (esBv ? Bienvenidas.TEXTO_BIENVENIDA : Bienvenidas.TEXTO_DESPEDIDA), datosBv)
+const imgBv = await Bienvenidas.fotoDe(Naufra, [sender], esBv ? cfgBv.imagenBienvenida : cfgBv.imagenDespedida)
+await Bienvenidas.enviarConImagen(Naufra, from, imgBv, textoBv, [sender])
+if (!(esBv ? cfgBv.bienvenida : cfgBv.despedida)) enviar(`ℹ️ Así se verá. Ojo: todavía está *desactivada*, actívala con *${prefixo}${esBv ? 'bienvenida' : 'despedida'} 1*`)
+}
+break
+
+case 'configbienvenida':
+case 'configdespedida': {
+if (!isGroup) return enviar(respuesta.grupos)
+const c = Bienvenidas.obtener(from)
+enviar(`⚙️ *BIENVENIDAS EN ${groupName}*\n\n👋 Bienvenida: ${c.bienvenida ? '✅ Activada' : '❌ Desactivada'}\n🚪 Despedida: ${c.despedida ? '✅ Activada' : '❌ Desactivada'}\n👑 Avisos de admin: ${c.avisosAdmin ? '✅ Activados' : '❌ Desactivados'}\n\n✏️ Texto bienvenida: ${c.textoBienvenida ? 'personalizado' : 'por defecto'}\n✏️ Texto despedida: ${c.textoDespedida ? 'personalizado' : 'por defecto'}\n🖼️ Imagen bienvenida: ${c.imagenBienvenida ? 'personalizada' : 'por defecto'}\n🖼️ Imagen despedida: ${c.imagenDespedida ? 'personalizada' : 'por defecto'}\n\n*Comandos:*\n${prefixo}bienvenida 1/0\n${prefixo}despedida 1/0\n${prefixo}avisosadmin 1/0\n${prefixo}setbienvenida texto\n${prefixo}setdespedida texto\n${prefixo}setfotobienvenida (responde a una imagen)\n${prefixo}setfotodespedida (responde a una imagen)\n${prefixo}probarbienvenida · ${prefixo}probardespedida\n${prefixo}resetbienvenida · ${prefixo}resetdespedida`)
+}
+break
+
+
+case 'bangp':{
+  if (!isGroup) return  
+  if(!isOwner) return enviar(respuesta.miowner)
+  if(!isBanGp) { // antes estaba al revés
+    const JsonGp = './settings/Grupo/Json/grupo.json';
+    bngp.push(from)
+    fs.writeFileSync(JsonGp, JSON.stringify(bngp));
+    enviar('✅ GRUPO BANEADO EXITOSAMENTE')
+  } else {
+    enviar('⚠️ El GRUPO YA SE ENCUENTRA BANEADO')
+  }
+}
+break
+
+case 'unbangp':{
+  if (!isGroup) return  
+  if(!isOwner) return enviar(respuesta.miowner)
+  if(isBanGp) { // antes también estaba al revés
+    const JsonGp = './settings/Grupo/Json/grupo.json';
+    bngp = bngp.filter(g => g !== from)
+    fs.writeFileSync(JsonGp, JSON.stringify(bngp));
+    enviar('✅ GRUPO DESBANEADO EXITOSAMENTE')
+  } else {
+    enviar('⚠️ El GRUPO YA SE ENCUENTRA DESBANEADO')
+  }
+}
+break
+
+
+
+case 'todos':
+case 'revivir':
+  if(!isReg) return enviar(respuesta.registro)
+if(!isGroup) return enviar('Es enserio invocar en un chat , te violo tu tio verdad')
+if(!isGroupAdmins) return enviar(respuesta.admin) 
+members_id = []
+teks = (args.length > 1) ? body.slice(8).trim(): ''
+teks += `𝐓𝐎𝐓𝐀𝐋 : ${groupMembers.length}\n`
+nu = 0
+for (let mem of groupMembers) {
+nu += 1
+teks += ` ➫[${nu.toString()}] @${mem.id.split('@')[0]}\n`
+members_id.push(mem.id)
+}
+mentions(`\n🗣️💬 ❝¡𝑳𝑳𝒂𝒎𝒂𝒅𝒂 𝒂 𝒕𝒐𝒅𝒐 𝑬𝒍 𝑴𝒖𝒏𝒅𝒐!❞ \n\n➫ ${teks}\n`, members_id, true)
+break
+
+
+case 'anuncio':{
+if(!isGroup) return enviar('Es enserio invocar en un chat , te violo tu tio verdad')
+if(!isGroupAdmins) return enviar(respuesta.admin) 
+men = []
+num = 0
+teks = `\n🗣💬 ❝𝑨𝒕𝒆𝒏𝒄𝒊𝒐𝒏 𝒂 𝒆𝒔𝒕𝒆 𝑨𝒏𝒖𝒏𝒄𝒊𝒐.❞\n 👉 ❝ ${q} ❞ 👈 \n\n`
+for(let m of groupMembers){
+num +=1 
+teks += `• [${num.toString()}] @${m.id.split('@')[0]}\n`
+men.push(m.id)
+}
+mentions(teks,men,true)
+}
+break 
+
+
+case 'modoadmin': {
+  if (!isGroup) return enviar("⚠️ Este comando solo se puede usar en grupos.");
+  if (!isGroupAdmins) return enviar("🚫 Solo los administradores pueden cambiar este modo.");
+  
+  const JsonModoAdmin = './settings/Grupo/Json/modo_admin.json';
+  let modoAdmin = JSON.parse(fs.readFileSync(JsonModoAdmin));
+
+  const estado = args[0]; // puede ser "1" o "0"
+
+  if (!estado) return enviar("🧩 Usa el comando correctamente:\n\n*modoadmin 1* → Activar modo admin\n*modoadmin 0* → Desactivar modo admin");
+
+  if (estado === "1") {
+    if (!modoAdmin.includes(from)) {
+      modoAdmin.push(from);
+      fs.writeFileSync(JsonModoAdmin, JSON.stringify(modoAdmin, null, 2));
+      enviar("✅ *Modo admin activado* — Ahora solo los administradores pueden usar el bot en este grupo.");
+    } else {
+      enviar("⚠️ El modo admin ya estaba activado en este grupo.");
+    }
+  } 
+  
+  else if (estado === "0") {
+    if (modoAdmin.includes(from)) {
+      modoAdmin = modoAdmin.filter(g => g !== from);
+      fs.writeFileSync(JsonModoAdmin, JSON.stringify(modoAdmin, null, 2));
+      enviar("🟢 *Modo admin desactivado* — Todos los miembros pueden usar el bot nuevamente.");
+    } else {
+      enviar("⚠️ El modo admin ya estaba desactivado en este grupo.");
+    }
+  } 
+  
+  else {
+    enviar("❌ Solo puedes usar *1* para activar o *0* para desactivar.");
+  }
+}
+break;
+
+
+
+case 'hidetag' :
+case 'notify' :
+  if(!isReg) return enviar(respuesta.registro)
+  if(!isGroupAdmins) return enviar(respuesta.admin)
+if(!q) return enviar('Digite un texto ejemplo !notify hola hermanos 🔥')
+if(!isGroup) return enviar('Enserio , hidetag en un chat')
+if(!isBotGroupAdmins) return enviar("El bot necesita ser administrador")
+			var group = await Naufra.groupMetadata(from)
+			var member = group['participants']
+			var mem = []
+			member.map(adm => {
+			mem.push(adm.id.replace('c.us', 's.whatsapp.net'))
+			})
+			var optionshidetag = {
+			text : q,
+			contextInfo: { mentionedJid: mem },
+			quoted: info
+			}
+			Naufra.sendMessage(from, optionshidetag)
+			break
+
+
+case 'kick' :
+case 'ban' :
+case 'largate' :{
+if (!isGroup) return  
+if(!isGroupAdmins) return enviar(respuesta.admin)
+if(!isBotGroupAdmins) return enviar (respuesta.botadmin)
+let mentioned = obtenerMencionado(info);
+
+    if (!mentioned) return enviar("⚠️ Debes mencionar a alguien para usar este comando.");
+
+if(mentioned === BotNumber || mentioned === owner) return enviar('🤨')
+await Naufra.groupParticipantsUpdate(from, [mentioned] , 'remove')
+enviar('Accion realizada exitosamente')
+}
+break 
+
+
+case 'mute': {
+if (!isGroup) return enviar(respuesta.grupos)
+if (!isGroupAdmins) return enviar(respuesta.admin)
+if (!isBotGroupAdmins) return enviar(respuesta.botadmin)
+
+let usuarios = []
+
+if (info.message?.extendedTextMessage?.contextInfo?.mentionedJid?.length > 0) {
+    usuarios = info.message.extendedTextMessage.contextInfo.mentionedJid
+} else if (info.message?.extendedTextMessage?.contextInfo?.participant) {
+    usuarios = [info.message.extendedTextMessage.contextInfo.participant]
+} else {
+    return enviar(`📍 Menciona o responde al usuario que deseas silenciar.\n\n> • Ejemplo:\n${prefixo}mute @usuario 30m\n\n> • Tiempo:\n30s = segundos\n30m = minutos\n1h = horas\n1d = días`)
+}
+
+const tiempo = args[args.length - 1]
+
+if (!tiempo)
+    return enviar(`❌ Debes indicar el tiempo.\n\nEjemplo:\n${prefixo}mute @usuario 30m`)
+
+const match = tiempo.match(/^(\d+)([smhd])$/i)
+
+if (!match)
+    return enviar('❌ Formato inválido.\n\nEjemplos:\n30s\n30m\n1h\n2d')
+
+const cantidad = Number(match[1])
+const unidad = match[2].toLowerCase()
+
+let ms = 0
+let textoTiempo = ''
+
+switch (unidad) {
+    case 's':
+        ms = cantidad * 1000
+        textoTiempo = `${cantidad} segundo${cantidad > 1 ? 's' : ''}`
+        break
+    case 'm':
+        ms = cantidad * 60000
+        textoTiempo = `${cantidad} minuto${cantidad > 1 ? 's' : ''}`
+        break
+    case 'h':
+        ms = cantidad * 3600000
+        textoTiempo = `${cantidad} hora${cantidad > 1 ? 's' : ''}`
+        break
+    case 'd':
+        ms = cantidad * 86400000
+        textoTiempo = `${cantidad} día${cantidad > 1 ? 's' : ''}`
+        break
+}
+
+let groupData = muted.find(g => g.jid === from)
+
+if (!groupData) {
+    groupData = { jid: from, numbers: [], untils: {} }
+    muted.push(groupData)
+}
+
+let mensajeMute = ''
+
+for (const user of usuarios) {
+
+    if (!groupData.numbers.includes(user))
+        groupData.numbers.push(user)
+
+    if (!groupData.untils)
+        groupData.untils = {}
+
+    groupData.untils[user] = Date.now() + ms
+
+    mensajeMute += `🔇 *@${user.split('@')[0]}* fue silenciado durante *${textoTiempo}* por *@${sender.split('@')[0]}*\n`
+}
+
+fs.writeFileSync('./settings/Grupo/Json/muted.json', JSON.stringify(muted, null, 2))
+
+mensajeMute += '\n• Todos sus mensajes serán eliminados hasta que termine el tiempo.'
+
+await Naufra.sendMessage(from,{
+    text: mensajeMute,
+    mentions:[...usuarios,sender]
+},{quoted:info})
+
+}
+break
+
+case 'desmute': {
+if (!isGroup) return enviar(respuesta.grupos)
+if (!isGroupAdmins) return enviar(respuesta.admin)
+if (!isBotGroupAdmins) return enviar(respuesta.botadmin)
+
+let usuariosD = []
+
+if (info.message?.extendedTextMessage?.contextInfo?.mentionedJid?.length > 0) {
+    usuariosD = info.message.extendedTextMessage.contextInfo.mentionedJid
+} else if (info.message?.extendedTextMessage?.contextInfo?.participant) {
+    usuariosD = [info.message.extendedTextMessage.contextInfo.participant]
+} else {
+    return enviar("❌ Menciona o responde al usuario que deseas desilenciar.")
+}
+
+let groupDataD = muted.find(g => g.jid === from)
+
+if (!groupDataD) return enviar("⚠️ No hay usuarios silenciados.")
+
+let mensajeDesmute = ""
+
+for (let user of usuariosD) {
+    let index = groupDataD.numbers.indexOf(user)
+    if (index !== -1) {
+        groupDataD.numbers.splice(index, 1)
+        if (groupDataD.untils) delete groupDataD.untils[user]
+        mensajeDesmute += `🔊 *@${user.split('@')[0]}* fue desilenciado por *@${sender.split('@')[0]}*\n`
+    }
+}
+
+fs.writeFileSync('./settings/Grupo/Json/muted.json', JSON.stringify(muted, null, 2))
+
+mensajeDesmute += '\n–\n• Ahora puedes hablar libremente.'
+
+await Naufra.sendMessage(from, {
+    text: mensajeDesmute,
+    mentions: [...usuariosD, sender]
+}, { quoted: info })
+
+}
+break
+
+case 'sorteo': {
+if (!isGroup) return enviar(respuesta.grupos)
+if (!isGroupAdmins) return enviar(respuesta.admin)
+if (!q) return enviar(`Escribe algo después del comando, por ejemplo: ${prefixo}sorteo 100 Rupias`)
+
+try {
+    const metadatam = await Naufra.groupMetadata(from)
+    const participantes = metadatam.participants
+    const ganador = participantes[Math.floor(Math.random() * participantes.length)]
+
+    const textoSorteo = `🎉 ¡Felicitaciones al ganador del sorteo: *${q}*!\n\n🥳 *Ganador:* @${ganador.id.split('@')[0]}`
+
+    await Naufra.sendMessage(from, {
+        text: textoSorteo,
+        mentions: [ganador.id]
+    }, { quoted: info })
+
+} catch (e) {
+    console.log('Error en sorteo:', e)
+    enviar('Ocurrió un error, intenta de nuevo :/')
+}
+}
+break
+
+     
+
+
+
+// ⚙️ Comando para activar/desactivar antilink
+case 'antilink':
+  if (!isGroupAdmins) return enviar(respuesta.admin)
+  if (!isBotGroupAdmins) return enviar(respuesta.botadmin)
+  if (args.length < 1) return enviar(`𝐃𝐈𝐆𝐈𝐓𝐄 𝟏 𝐏𝐀𝐑𝐀 𝐀𝐂𝐓𝐈𝐕𝐀𝐑 𝐘 𝟎 𝐏𝐀𝐑𝐀 𝐃𝐄𝐒𝐀𝐂𝐓𝐈𝐕𝐀𝐑`)
+
+  if (Number(args[0]) === 1) {
+    if (isAntiLink) return enviar('✅ El antilink ya está activado en este grupo')
+    antilink.push(from)
+    fs.writeFileSync('./settings/Grupo/Json/antilink.json', JSON.stringify(antilink, null, 2))
+    enviar('✅ ● ️𝐀𝐍𝐓𝐈𝐋𝐈𝐍𝐊 𝐀𝐂𝐓𝐈𝐕𝐀𝐃𝐎 ● ️')
+  } 
+  else if (Number(args[0]) === 0) {
+    if (!isAntiLink) return enviar('❌ El antilink ya está desactivado en este grupo')
+    const index = antilink.indexOf(from)
+    antilink.splice(index, 1)
+    fs.writeFileSync('./settings/Grupo/Json/antilink.json', JSON.stringify(antilink, null, 2))
+    enviar('❌ ● ️𝐀𝐍𝐓𝐈𝐋𝐈𝐍𝐊 𝐃𝐄𝐒𝐀𝐂𝐓𝐈𝐕𝐀𝐃𝐎 ● ️')
+  } 
+  else {
+    enviar(`𝐃𝐈𝐆𝐈𝐓𝐄 𝟏 𝐏𝐀𝐑𝐀 𝐀𝐂𝐓𝐈𝐕𝐀𝐑 𝐘 𝟎 𝐏𝐀𝐑𝐀 𝐃𝐄𝐒𝐀𝐂𝐓𝐈𝐕𝐀𝐑`)
+  }
+break;
+
+
+case 'grupo': {
+
+if (!isGroup) return enviar(respuesta.grupos)
+if (!isGroupAdmins) return enviar(respuesta.admin)
+if (!isBotGroupAdmins) return enviar(respuesta.botadmin)
+
+if (!args[0]) {
+return enviar(`⚙️ *Configuración del grupo*\n\nUsa:\n• */grupo abrir* → Abrir el grupo\n• */grupo cerrar* → Cerrar el grupo`)
+}
+
+if (args[0] === 'abrir') {
+
+await Naufra.groupSettingUpdate(from, 'not_announcement')
+
+enviar(`🟢 *GRUPO ABIERTO*\n\nAhora todos los miembros pueden enviar mensajes.`)
+
+} else if (args[0] === 'cerrar') {
+
+await Naufra.groupSettingUpdate(from, 'announcement')
+
+enviar(`🔒 *GRUPO CERRADO*\n\nSolo los administradores pueden enviar mensajes.`)
+
+} else {
+
+enviar(`⚠️ Opción inválida\n\nUsa:\n• */grupo abrir*\n• */grupo cerrar*`)
+}
+
+}
+break
+
+
+// STICKERS 
+
+// ══════════════════════════════════════════════════════════
+// 📦 COMANDOS: STICKERS
+// ══════════════════════════════════════════════════════════
+case 'stickersonido':
+case 'stickeraudio':
+case 'saudio':
+case 'ssonido':
+case 'stickersound': {
+  if (!isReg) return enviar(respuesta.registro)
+  if (coins < 1) return enviar(respuesta.coins)
+  try {
+    const hecho = await require('./settings/lib/stickersonido.js').iniciar({ naufra: Naufra, info, from, reply: enviar, prefix: prefixo, pushname, botName: Bot })
+    if (hecho) { await addXp(sender, 1); await delkoin(sender, 1) }
+  } catch (e) { console.log('[stickersonido]', e); enviar('❌ No pude crear el sticker con sonido.') }
+}
+break
+
+case 's':
+case 'sticker':
+  if(!isReg) return enviar(respuesta.registro)
+  if(coins < 1) return enviar(respuesta.coins)
+// 👁️ STICKER DE VISTA ÚNICA (y de fotos/videos de chats con mensajes temporales)
+// Los formatos nuevos de vista única no traen "viewOnceMessageV2", por eso antes /s no los veía.
+{
+  const ctxS = info.message?.extendedTextMessage?.contextInfo
+  const citadoVU = ctxS?.quotedMessage ? VU.extraer(ctxS.quotedMessage) : null
+  const propioVU = VU.extraer(info.message)
+  const sel = citadoVU && (citadoVU.vistaUnica || !propioVU) ? { m: citadoVU, id: ctxS.stanzaId, msg: ctxS.quotedMessage, autor: ctxS.participant } : null
+  if (sel && (sel.m.vistaUnica || (sel.m.tipo !== 'sticker' && !RSMtieneMediaNormal(ctxS.quotedMessage)))) {
+    try {
+      const r = await VU.obtener(Naufra, sel.id, sel.msg, from, sel.autor)
+      if (r?.noEntregada) return enviar(VU.explicarFallo(r, prefixo, isOwner))
+      if (!r?.buffer) return enviar('⌛ No pude recuperar esa vista única (ya la abrieron o pasó mucho tiempo).\n💡 Un admin puede activar *' + prefixo + 'x9visuunica 1* para que el bot las guarde al llegar.')
+      const packVU = `\n👑 Dueño 👑\n ✅Naufra\n⭐𝐂𝐫𝐞𝐚𝐝𝐨 𝐩𝐨𝐫 :\n ${pushname} `
+      const authorVU = ` \n🤖 𝐁𝐨𝐭 🤖\n ⃟NaufraBot\n💐 𝐆𝐫𝐮𝐩𝐨💐\n${groupName} `
+      if (r.tipo === 'image') {
+        enviar('👁️ Creando sticker de la vista única…')
+        const st = await sendImageAsSticker2(Naufra, from, r.buffer, info, { packname: packVU, author: authorVU })
+        await DLT_FL(st)
+      } else if (r.tipo === 'video') {
+        if (Number(sel.m.media?.seconds || 0) > 10) return enviar('⏲️ El video de vista única dura más de 10 segundos.')
+        enviar('👁️ Creando sticker de la vista única…')
+        const st = await sendVideoAsSticker2(Naufra, from, r.buffer, info, { packname: packVU, author: authorVU })
+        await DLT_FL(st)
+      } else return enviar('❌ Solo puedo hacer stickers de fotos o videos.')
+      await addXp(sender, 1)
+      await delkoin(sender, 1)
+    } catch (e) {
+      console.log('❌ Sticker de vista única:', e)
+      enviar('❌ No pude crear el sticker de esa vista única.')
+    }
+    break
+  }
+}
+var RSM = info.message?.extendedTextMessage?.contextInfo?.quotedMessage
+var boij2 = RSM?.imageMessage || info.message?.imageMessage || RSM?.viewOnceMessageV2?.message?.imageMessage || info.message?.viewOnceMessageV2?.message?.imageMessage || info.message?.viewOnceMessage?.message?.imageMessage || RSM?.viewOnceMessage?.message?.imageMessage
+var boij = RSM?.videoMessage || info.message?.videoMessage || RSM?.viewOnceMessageV2?.message?.videoMessage || info.message?.viewOnceMessageV2?.message?.videoMessage || info.message?.viewOnceMessage?.message?.videoMessage || RSM?.viewOnceMessage?.message?.videoMessage
+if(boij2){
+enviar(`Creando tu sticker supere un poco ❤️`)
+var pack = `\n👑 Dueño 👑\n ✅Naufra\n⭐𝐂𝐫𝐞𝐚𝐝𝐨 𝐩𝐨𝐫 :\n ${pushname} `
+var author2 = ` \n🤖 𝐁𝐨𝐭 🤖\n ⃟NaufraBot\n💐 𝐆𝐫𝐮𝐩𝐨💐\n${groupName} `
+owgi = await getFileBuffer(boij2, 'image')
+let encmediaa = await sendImageAsSticker2(Naufra, from, owgi, info, { packname:pack, author:author2})
+await DLT_FL(encmediaa)
+await addXp(sender,1)
+await delkoin(sender,1)
+} else if(boij && boij.seconds < 11){
+enviar(`Creando tu Sticker ${pushname}`)
+var pack = `\n👑 Dueño 👑\n ✅Naufra\n⭐𝐂𝐫𝐞𝐚𝐝𝐨 𝐩𝐨𝐫 :\n ${pushname} `
+var author2 = ` \n🤖 𝐁𝐨𝐭 🤖\n ⃟NaufraBot\n💐 𝐆𝐫𝐮𝐩𝐨💐\n${groupName} `
+owgi = await getFileBuffer(boij, 'video')
+let encmedia = await sendVideoAsSticker2(Naufra, from, owgi, info, { packname:pack, author:author2})
+await DLT_FL(encmedia)
+await addXp(sender,1)
+await delkoin(sender,1)
+} else {
+return enviar(`Marque una imagen o \nUn vídeo máximo de 10 segundos ⏲️`)
+}
+break
+
+///Nesecitas clave API//
+case "attp":
+case "attp2":
+case "attp3":
+case "attp4":
+case "attp5":
+case "attp6":
+if(!isReg) return enviar(respuesta.registro)
+if (!q) return enviar("Coloca un texto o emoji después del comando")
+
+{
+// ✅ V6: antes usaba "messagesC" (que incluía el prefijo, ej: "/attp") y la API fallaba
+const urlAttp = `${APINAUFRA}/api/${comando}?text=${encodeURIComponent(q)}&apikey=${NAUFRA_KEY}`
+
+// Descarga el sticker con axios y reintenta hasta 3 veces. Antes se usaba
+// node-fetch, que tira "Premature close" si la conexión se corta a la mitad
+// (pasa mucho en Termux con datos móviles o cuando la API tarda en generarlo).
+let bufAttp = null
+let errorApi = ''
+for (let intento = 1; intento <= 3 && !bufAttp; intento++) {
+  try {
+    const r = await axios.get(urlAttp, { responseType: 'arraybuffer', timeout: 60000 })
+    const tipo = String(r.headers['content-type'] || '')
+    if (tipo.includes('json') || tipo.includes('text')) {
+      // La API respondió con un mensaje (clave inválida, sin peticiones, etc.)
+      let j = {}
+      try { j = JSON.parse(Buffer.from(r.data).toString()) } catch { j = { mensaje: Buffer.from(r.data).toString().slice(0, 150) } }
+      errorApi = j.mensaje || j.message || j.error || j.msg || 'respuesta inválida'
+      break
+    }
+    bufAttp = Buffer.from(r.data)
+  } catch (e) {
+    if (e.response && e.response.status && e.response.status < 500) {
+      let j = {}
+      try { j = JSON.parse(Buffer.from(e.response.data).toString()) } catch {}
+      errorApi = j.mensaje || j.message || j.error || `código ${e.response.status}`
+      break
+    }
+    console.log(`⚠️ attp intento ${intento} falló:`, e.code || e.message)
+    if (intento < 3) await sleep(1500 * intento)
+  }
+}
+
+if (bufAttp) {
+  await Naufra.sendMessage(from, { sticker: bufAttp }, { quoted: info })
+} else if (errorApi) {
+  enviar(`❌ La API respondió: *${errorApi}*\n\n🔑 Revisa tu clave con *${prefixo}miapi*`)
+} else {
+  // Último intento: que WhatsApp (Baileys) descargue el sticker por su cuenta
+  try {
+    await Naufra.sendMessage(from, { sticker: { url: urlAttp } }, { quoted: info })
+  } catch (e) {
+    console.log('❌ Error attp:', e.code || e.message)
+    enviar("❌ No se pudo crear el sticker, la API tardó demasiado. Intenta de nuevo en unos segundos.")
+  }
+}
+}
+
+break
+
+
+
+case 'ship': {
+if(!isReg) return enviar(respuesta.registro)
+if (!isGroup) return enviar('solo disponible en grupos')
+
+if (!info.message?.extendedTextMessage?.contextInfo?.mentionedJid || 
+info.message.extendedTextMessage.contextInfo.mentionedJid.length < 2)
+return enviar('💞 Menciona a dos personas para calcular su *nivel de amor* 💘')
+
+const users = info.message.extendedTextMessage.contextInfo.mentionedJid
+
+const user1 = users[0]
+const user2 = users[1]
+
+const loveRate = Math.floor(Math.random() * 100) + 1
+
+let foto1, foto2
+
+try {
+foto1 = await Naufra.profilePictureUrl(user1, 'image')
+} catch {
+foto1 = 'https://i.postimg.cc/VkqDjMdJ/75499-coraz-el-dia-de-san-valentin-amor-corazon-de-amor-x750.jpg'
+}
+
+try {
+foto2 = await Naufra.profilePictureUrl(user2, 'image')
+} catch {
+foto2 = 'https://i.postimg.cc/VkqDjMdJ/75499-coraz-el-dia-de-san-valentin-amor-corazon-de-amor-x750.jpg'
+}
+
+const fondo = 'https://telegra.ph/file/394705b02d10509c435cf.jpg'
+
+const shipImg = `${APINAUFRA}/api/canvas/ship?apikey=${NAUFRA_KEY}&foto1=${encodeURIComponent(foto1)}&foto2=${encodeURIComponent(foto2)}&fundo=${encodeURIComponent(fondo)}&mat=${loveRate}`
+
+await Naufra.sendMessage(from, {
+image: { url: shipImg },
+caption: `💘 *𝐂𝐀𝐋𝐂𝐔𝐋𝐀𝐃𝐎𝐑 𝐃𝐄 𝐀𝐌𝐎𝐑* 💘\n\n@${user1.split('@')[0]} 💖 @${user2.split('@')[0]}\n\n• *${loveRate}% de Amor Eterno* 🌹`,
+mentions: [user1, user2]
+
+}, { quoted: info })
+
+}
+break
+
+                
+                
+                case 'emojimix': {
+    if (!isReg) return enviar(respuesta.registro);
+    if (coins < 1) return enviar(respuesta.coins);
+
+    if (!q) return enviar(`\n🔁𝑪𝒐𝒎𝒃𝒊𝒏𝒂 𝒆𝒎𝒐𝒋𝒊𝒔 𝒚 𝒅𝒆𝒔𝒄𝒖𝒃𝒓𝒆 𝒏𝒖𝒆𝒗𝒂𝒔 𝒄𝒓𝒆𝒂𝒄𝒊𝒐𝒏𝒆𝒔‼️\n☑️𝑬𝒔𝒄𝒓𝒊𝒃𝒆 𝒆𝒍 𝒄𝒐𝒎𝒂𝒏𝒅𝒐 𝒂𝒔í:\n👉 *!emojimix 😊+😂*`);
+
+    enviar('`🔁 𝑴𝒆𝒛𝒄𝒍𝒂𝒏𝒅𝒐...`');
+
+    try {
+        let [emoji1, emoji2] = q.split`+`;
+        var em = await fetchJson(`https://tenor.googleapis.com/v2/featured?key=AIzaSyAyimkuYQYF_FXVALexPuGQctUWRURdCYQ&\n            contentfilter=high&media_filter=png_transparent&component=proactive&collection=emoji_kitchen_v5&q=${encodeURIComponent(emoji1)}_${encodeURIComponent(emoji2)}`);
+        
+        for (let res of em.results) {
+            let templateMessage = {
+                image: { url: `${res.url}`, quoted: info }
+            };
+            Naufra.sendMessage(from, templateMessage, { quoted: info });
+
+            // Reducir 1 moneda y agregar 1 de experiencia
+            await delkoin(sender, 1);
+            await addXp(sender, 1);
+        }
+        
+    } catch (err) {
+        enviar('❌ Ocurrió un error, intenta con otros emojis.');
+        console.log(err);
+    }
+}
+break;
+
+
+///////////////////HERRAMIENTAS///////////
+
+
+// ══════════════════════════════════════════════════════════
+// 📦 COMANDOS: HERRAMIENTAS (convertir audio/imagen, calculadora, IA, buscar en YouTube)
+// ══════════════════════════════════════════════════════════
+case 'amp3':
+case 'tomp3':
+  if(!isReg) return enviar(respuesta.registro)
+if(!isQuotedVideo) return enviar (`[❗] ${sender.split('@')[0]}, Marque un video `)
+enviar('`Creando....`')
+tomp = await getFileBuffer(info.message.extendedTextMessage.contextInfo.quotedMessage.videoMessage , 'video')
+	Naufra.sendMessage(from,{audio :  tomp, mimetype: 'audio/mpeg'},{ quoted: info })		
+		await addXp(sender,6)
+		await delkoin(sender,3)
+				break 
+				
+		
+  case 'toimg':
+  if(!isReg) return enviar(respuesta.registro)
+if(!isQuotedSticker) return enviar('[❗]• 𝗠𝗔𝗥𝗤𝗨𝗘 𝗨𝗡 𝗦𝗧𝗜𝗖𝗞𝗘𝗥 •')
+try {
+enviar('`Creando....`')
+buff = await getFileBuffer(info.message.extendedTextMessage.contextInfo.quotedMessage.stickerMessage, 'sticker')
+Naufra.sendMessage(from, {image: buff , caption : ` [❗] *${pushname}*, Aquí tienes tu pedido `},{quoted : info }).catch(e => {
+console.log(e);
+enviar('Nose pudo convertir a imagen verifica que sea un sticker y no un gif ❌')
+})
+await addXp(sender,3)
+await delkoin(sender,2)
+} catch {
+enviar('ocurrio un error ')
+}
+break
+
+
+
+
+//nesecitas api
+case 'gpt': case 'gpt4': case 'openai': case 'chatgpt':
+case 'ia': {
+
+  if (!q) return enviar('❌ Escribe una pregunta');
+
+  try {
+  
+    const apiURL = `${APINAUFRA}/chatgpt?apikey=${NAUFRA_KEY}&prompt=${encodeURIComponent(q)}&t=${Date.now()}`;
+
+    const data = await fetchJson(apiURL);
+
+    const mensaje = `🤖 *ChatGPT*\n\n${data.respuesta}`;
+
+    await Naufra.sendMessage(from, { text: mensaje }, { quoted: info });
+
+  } catch (e) {
+    console.log("ERROR IA:", e);
+    enviar('❌ Error usando la IA');
+  }
+
+}
+break;
+
+//nesecita API 
+
+case 'ytsearch': {
+
+    if (!q) return enviar('❌ Escribe un nombre para buscar en YouTube');
+
+    
+    try {
+
+        
+        const apiURL = `${APINAUFRA}/ytsearch?apikey=${NAUFRA_KEY}&q=${encodeURIComponent(q.trim())}`;
+
+        console.log("🔗 Llamando a API:", apiURL);
+
+        const apiData = await fetchJson(apiURL);
+
+        if (!apiData || !apiData.status)
+            return enviar('❌ No se pudo obtener respuesta válida de la API');
+
+        if (!apiData.resultados || !Array.isArray(apiData.resultados))
+            return enviar('❌ La API devolvió datos inválidos');
+
+        if (apiData.resultados.length === 0)
+            return enviar('❌ No se encontraron resultados');
+
+        const firstVideo = apiData.resultados[0];
+
+        let text = `「✦」Resultados para *${q.trim()}*\n\n`;
+
+        for (const video of apiData.resultados) {
+
+            text += `❀ *${video.title}*\n`;
+            text += `> ✐ Canal » *${video.author}*\n`;
+            text += `> ⴵ Duración » *${video.duration}*\n`;
+            text += `> 👁 Visitas » *${video.views.toLocaleString()}*\n`;
+            text += `> 🜸 Link » _${video.url}_\n\n`;
+        }
+
+        await Naufra.sendMessage(from, {
+            image: { url: firstVideo.thumbnail },
+            caption: text.trim()
+        }, { quoted: info });
+
+    } catch (e) {
+        console.log("❌ ERROR YTSEARCH CASE:", e);
+        enviar('❌ Error buscando videos en YouTube');
+    }
+
+}
+break;
+
+
+//Economía niveles y experiencia 
+
+
+// ══════════════════════════════════════════════════════════
+// 📦 COMANDOS: ECONOMIA, NIVELES Y JUEGOS (perfil, minar, ruleta, pescar, tienda, ship, etc.)
+// ══════════════════════════════════════════════════════════
+case 'perfil' : case 'cartera' : {
+
+if(!isReg) return enviar(respuesta.registro)
+
+var saldo = MoneyOfSender(sender)
+const Xp = xpOfsender(sender)
+const Mnv = levelOfsender(sender)
+const Rxxp = Rxp(sender)
+const myrep2 = repUser(sender)
+const Xpnull = Rxxp - 1000
+
+if(Xp === null) return addXp(sender,Xpnull)
+
+let foto
+
+try {
+foto = await Naufra.profilePictureUrl(sender, 'image')
+} catch {
+foto = 'https://i.postimg.cc/85NsPp8j/20260131-152616.jpg'
+}
+
+const Mp = `\n╔══✦❖【 𝑻𝒖 𝑷𝒆𝒓𝒇𝒊𝒍 】❖✦══╗\n🏷️  𝐍𝐨𝐦𝐛𝐫𝐞      »  @${sender.split('@')[0]}\n⚔️  𝐑𝐚𝐧𝐠𝐨       »  ${Mlevel}\n👑  𝐑𝐞𝐩𝐮𝐭𝐚𝐜𝐢𝐨́𝐧  »  ${myrep2}\n💰  𝐃𝐢𝐧𝐞𝐫𝐨     »  ₹${saldo} 𝐑𝐮𝐩𝐢𝐚𝐬\n📈  𝐍𝐢𝐯𝐞𝐥       »  ${Mnv} ➜ ${Mnv + 1}\n📚  𝐄𝐗𝐏         »  ${Xp} / ${Rxxp + 1000}\n╚══✦❖【 𝐏𝐫𝐨𝐠𝐫𝐞𝐬𝐨 】❖✦══╝\n▰▰ ${Mrxp} ▰▰\n`
+
+await Naufra.sendMessage(from,{
+image: { url: foto },
+caption: Mp,
+mentions: [sender]
+},{ quoted: info })
+
+}
+break
+//comando tragamonedas 
+case 'tragamonedas':
+case 'tragamoneda':
+if (!isReg) return enviar("Debes registrarte para jugar.");
+const apuestas = 1; // Coste por jugar
+if (coins < apuestas) return enviar("No tienes suficientes Coins 🪙 para jugar.");
+
+const ahora = Date.now();
+const tiempoGuardado = timeClaimTraga(sender) || 0;
+const tiempoRestante = tiempoGuardado - ahora;
+
+if (tiempoRestante > 0) {
+    return await enviar(`[❗] 𝙴𝚂𝙿𝙴𝚁𝙴 ${runtime(tiempoRestante / 1000)} para volver a jugar.`);
+} else {
+    const espera = 8 * 60 * 60 * 1000; // 8 horas
+    await addClaimTraga(sender, espera);
+}
+
+
+// Restar una moneda por jugar
+await delkoin(sender, apuestas);
+
+// Lista de símbolos para la tragamonedas
+const simbolos = ['🥕', '🐰', '🐸', '🦊', '🐱', '🍋', '🔔', '🍒', '🍉', '🍌'];
+
+// Generar filas aleatorias
+const obtenerFila = () => [
+    simbolos[Math.floor(Math.random() * simbolos.length)],
+    simbolos[Math.floor(Math.random() * simbolos.length)],
+    simbolos[Math.floor(Math.random() * simbolos.length)]
+];
+
+// Generar las tres filas
+const filaArriba = obtenerFila();
+const filaAbajo = obtenerFila();
+
+let filaCentro;
+const probabilidad = Math.random(); // Número entre 0 y 1
+
+// 60% de probabilidad de que los tres símbolos del centro sean iguales
+if (probabilidad < 0.6) {
+    const simboloGanador = simbolos[Math.floor(Math.random() * simbolos.length)];
+    filaCentro = [simboloGanador, simboloGanador, simboloGanador]; // Hacer que las 3 sean iguales
+} else {
+    filaCentro = obtenerFila(); // Si no, generar aleatoriamente
+}
+
+// Verificar si el usuario ganó
+const esGanador = filaCentro[0] === filaCentro[1] && filaCentro[1] === filaCentro[2];
+
+let resultadoMensaje = "😢 Has perdido... Inténtalo de nuevo dentro de 8 horas.";
+let premioTexto = "";
+
+// Si gana, recibe aleatoriamente Coins o EXP entre 5 y 10
+if (esGanador) {
+    const premioCantidad = Math.floor(Math.random() * 6) + 5; // Número aleatorio entre 5 y 10
+    const tipoPremio = Math.random() < 0.5 ? 'coins' : 'exp'; // 50% de probabilidad para cada tipo
+
+    if (tipoPremio === 'coins') {
+        await addkoin(sender, premioCantidad);
+        premioTexto = `🎉 Recibiste ${premioCantidad} Coins 🪙.`;
+    } else {
+        await addXp(sender, premioCantidad);
+        premioTexto = `📚 Recibiste ${premioCantidad} de EXP.`;
+    }
+
+    resultadoMensaje = "🎉 ¡Has ganado! 🎉";
+}
+
+// Construcción del mensaje de respuesta
+const mensajeCasino = `\n         *༻  𝙏𝙍𝘼𝙂𝘼𝙈𝙊𝙉𝙀𝘿𝘼𝙎 ༺*\n            ┏━━━━┛🎰┗━━━━┓\n             ||   【${filaArriba[0]}】【${filaArriba[1]}】【${filaArriba[2]}】   ||\n           ◢◞───────────◟◣\n        █ ||   【${filaCentro[0]}】【${filaCentro[1]}】【${filaCentro[2]}】   || █\n           ◥◝───────────◜◤\n             ||   【${filaAbajo[0]}】【${filaAbajo[1]}】【${filaAbajo[2]}】   ||\n            ┗━━━━┓🎰┏━━━━┛\n   🪙◆━━━━━━━▣✦▣━━━━━━━━◆🪙\nHas gastado ${apuestas} Coin 🪙.\n${resultadoMensaje}\n${premioTexto}\n`;
+
+// Enviar el mensaje después de 3 segundos
+setTimeout(() => {
+    enviar(mensajeCasino);
+}, 3000);
+
+break;
+
+
+case 'casino': {
+if (!isGroup) return enviar(respuesta.grupos)
+if (!isReg) return enviar(respuesta.registro)
+if (!q) return enviar(`Escribe el monto de tu apuesta después del comando.\n\n🎰 Ejemplo: ${prefixo}casino 100`)
+
+const apuestaCasino = Number(q)
+
+if (isNaN(apuestaCasino) || apuestaCasino < 10) return enviar('Apuesta mínima ₹10 Rupias')
+if (apuestaCasino > 20000) return enviar('Apuesta máxima ₹20,000 Rupias')
+
+const saldoCasino = MoneyOfSender(sender)
+if (apuestaCasino > saldoCasino) return enviar(`No tienes saldo suficiente. Saldo: ₹${saldoCasino} Rupias`)
+
+await delkoin(sender, apuestaCasino)
+
+const simbolosCasino = ['🍒','🍋','🍊','🍉','🍇','🍓','🥝','🍍','🥥','💎','7️⃣']
+const randCasino = () => simbolosCasino[Math.floor(Math.random() * simbolosCasino.length)]
+
+const filaArribaC = [randCasino(), randCasino(), randCasino()]
+const filaAbajoC = [randCasino(), randCasino(), randCasino()]
+
+let filaCentroC
+const probCasino = Math.random()
+
+if (probCasino < 0.10) {
+    const s = randCasino()
+    filaCentroC = [s, s, s]
+} else if (probCasino < 0.35) {
+    const s = randCasino()
+    filaCentroC = [s, s, randCasino()]
+} else {
+    filaCentroC = [randCasino(), randCasino(), randCasino()]
+}
+
+let textoCasino = ''
+let gananciaCasino = 0
+const [a, b, c] = filaCentroC
+
+if (a === b && b === c) {
+    gananciaCasino = apuestaCasino * 4
+    await addkoin(sender, gananciaCasino)
+    textoCasino = `🎉 *TRIPLE* — ganas ₹${gananciaCasino} Rupias`
+} else if (a === b || b === c || a === c) {
+    gananciaCasino = apuestaCasino * 2
+    await addkoin(sender, gananciaCasino)
+    textoCasino = `✨ *DOBLE* — ganas ₹${gananciaCasino} Rupias`
+} else {
+    textoCasino = `❌ Pierdes ₹${apuestaCasino} Rupias`
+}
+
+const saldoFinalCasino = MoneyOfSender(sender)
+
+const mensajeCasino2 =
+`╔═══〔 🎰 CASINO 🎰〕═══╗\n\n     ┏━━━━🎰━━━━┓\n     | ${filaArribaC.join("  ")} |\n     | ${filaCentroC.join("  ")} |\n     | ${filaAbajoC.join("  ")} |\n     ┗━━━━🎰━━━━┛\n\n${textoCasino}\n\n💰 Saldo: ₹${saldoFinalCasino} Rupias\n╚═══════════════════╝`
+
+enviar('🎰 Girando...')
+setTimeout(() => {
+    enviar(mensajeCasino2)
+}, 2000)
+
+}
+break
+
+case 'dado': {
+if (!isGroup) return enviar(respuesta.grupos)
+if (!isReg) return enviar(respuesta.registro)
+if (!q || !q.includes('/')) return enviar(`Uso:\n${prefixo}dado numero/apuesta\nEj: ${prefixo}dado 4/50`)
+
+let [eleccionDado, apuestaDado] = q.split('/')
+eleccionDado = Number(eleccionDado)
+apuestaDado = Number(apuestaDado)
+
+if (eleccionDado < 1 || eleccionDado > 6) return enviar('Elige número del 1 al 6')
+if (isNaN(apuestaDado) || apuestaDado < 1) return enviar('Apuesta inválida')
+if (apuestaDado > 500) return enviar('Máximo ₹500 Rupias')
+
+const saldoDado = MoneyOfSender(sender)
+if (apuestaDado > saldoDado) return enviar('Saldo insuficiente')
+
+const resultadoDado = Math.floor(Math.random() * 6) + 1
+const carasDado = ['⚀','⚁','⚂','⚃','⚄','⚅']
+let textoDado
+
+if (resultadoDado === eleccionDado) {
+    await addkoin(sender, apuestaDado)
+    textoDado = `🎉 Ganaste ₹${apuestaDado} Rupias`
+} else {
+    await delkoin(sender, apuestaDado)
+    textoDado = `❌ Perdiste ₹${apuestaDado} Rupias`
+}
+
+const saldoFinalDado = MoneyOfSender(sender)
+
+enviar(
+`❀ *DADO*\n\nResultado: ${resultadoDado} ${carasDado[resultadoDado - 1]}\nTu número: ${eleccionDado} ${carasDado[eleccionDado - 1]}\n\n${textoDado}\n💰 Saldo: ₹${saldoFinalDado} Rupias`
+)
+
+}
+break
+
+case 'flip':
+case 'flipp': {
+if (!isGroup) return enviar(respuesta.grupos)
+if (!isReg) return enviar(respuesta.registro)
+if (!q || !q.includes('/')) return enviar(`Uso:\n${prefixo}flip cara/100`)
+
+let [ladoFlip, apuestaFlip] = q.split('/')
+ladoFlip = ladoFlip.toLowerCase()
+apuestaFlip = Number(apuestaFlip)
+
+if (!['cara','cruz'].includes(ladoFlip)) return enviar('Solo cara o cruz')
+if (isNaN(apuestaFlip) || apuestaFlip < 1) return enviar('Apuesta inválida')
+if (apuestaFlip > 10000) return enviar('Máximo ₹10,000 Rupias')
+
+const saldoFlip = MoneyOfSender(sender)
+if (apuestaFlip > saldoFlip) return enviar('Saldo insuficiente')
+
+const resultadoFlip = Math.random() < 0.5 ? 'cara' : 'cruz'
+let textoFlip
+
+if (resultadoFlip === ladoFlip) {
+    await addkoin(sender, apuestaFlip)
+    textoFlip = `🎉 Ganaste ₹${apuestaFlip} Rupias`
+} else {
+    await delkoin(sender, apuestaFlip)
+    textoFlip = `❌ Perdiste ₹${apuestaFlip} Rupias`
+}
+
+const saldoFinalFlip = MoneyOfSender(sender)
+
+enviar(
+`❀ *MONEDA*\n\nResultado: ${resultadoFlip.toUpperCase()}\nElegiste: ${ladoFlip.toUpperCase()}\n\n${textoFlip}\n💰 Saldo: ₹${saldoFinalFlip} Rupias`
+)
+
+}
+break
+
+
+
+
+case"dayli": case "daily":
+if(!isGroup) return
+if(!isReg) return 
+const dayli = checkDayli(sender)
+if(dayli) {
+const ahora = Date.now()
+const time = timeDayli(sender)
+const result = ahora - time
+const resultado = (0 - result) / 1000;
+return Naufra.sendMessage(from,{text : `Espere ${runtime(resultado)} para su nueva recompensa`},{quoted : info})
+} else {
+const time = 24* 60* 60* 1000
+await addDayli(sender,time)
+const montoExperiencia = 5
+const monto = 1
+enviar(`\n⏳🪙 𝐑𝐄𝐂𝐎𝐌𝐏𝐄𝐍𝐒𝐀 𝐃𝐈𝐀𝐑𝐈𝐀 🪙⏳\n\n𝑮𝒂𝒏𝒂𝒔𝒕𝒆 ${monto} 𝑪𝒐𝒊𝒏𝒔 𝒚 ${montoExperiencia} 𝒅𝒆 𝑬𝒙𝒑𝒆𝒓𝒊𝒆𝒏𝒄𝒊𝒂.\n`)
+await addkoin(sender,monto)
+await addXp(sender,montoExperiencia)
+}
+break
+
+ 
+
+case 'reg': case 'registrarme': case 'registrame': case 'rg':
+    if (isReg) return enviar(respuesta.yaregistro)
+    const nombre = pushname
+    await AddReg(sender, nombre)
+    Naufra.sendMessage(from, {
+        image: { url: JpgBot },
+        caption: `★━━━━★━━━━★★━━━━★\n         *༻  𝐑𝐄𝐆𝐈𝐒𝐓𝐑𝐎  ༺*\n🎉𝑅𝑒𝑔𝑖𝑠𝑡𝑟𝑜 𝑐𝑜𝑚𝑝𝑙𝑒𝑡𝑎𝑑𝑜 *${nombre}* 🥳\n🪙𝑹𝒆𝒄𝒊𝒃𝒊𝒔𝒕𝒆 *₹50 Rupias* 🪙 𝒄𝒐𝒎𝒐 𝑹𝒆𝒈𝒂𝒍𝒐 𝒅𝒆 𝑩𝒊𝒆𝒏𝒗𝒆𝒏𝒊𝒅𝒂.\n◆━━━━━━━▣✦▣━━━━━━━━◆`
+    }, { quoted: info })
+    break
+
+
+case 'levelup': {
+const XpR = xpOfsender(sender)
+const Rxxp = Rxp(sender)
+if(XpR >= Rxxp + 1000) {
+await addLevel(sender , 1)
+sleep(100)
+await addkoin(sender,10)
+sleep(100)
+await addXp(sender,100)
+sleep(100)
+await addRxp(sender,1000)
+const Mup = ` \n        ★━━━ 𝐒𝐔𝐁𝐈𝐒𝐓𝐄 𝐃𝐄 𝐍𝐈𝐕𝐄𝐋 ━━━★\n✪ @${sender.split('@')[0]}\n🎉 ¡𝑭𝒆𝒍𝒊𝒄𝒊𝒅𝒂𝒅𝒆𝒔 𝑯𝒂𝒛 𝒅𝒆𝒔𝒃𝒍𝒐𝒒𝒖𝒆𝒂𝒅𝒐 𝒖𝒏 𝒏𝒖𝒆𝒗𝒐 𝒓𝒂𝒏𝒈𝒐! 💪\n`
+Naufra.sendMessage(from,{text : Mup , mentions : [sender]},{quoted : info})
+} else {
+enviar(`\n❌ 𝑬𝒙𝒑𝒆𝒓𝒊𝒆𝒏𝒄𝒊𝒂 𝒊𝒏𝒔𝒖𝒇𝒊𝒄𝒊𝒆𝒏𝒕𝒆. ${pushname} 𝒅𝒆𝒃𝒆𝒓𝒂𝒔 𝒆𝒏𝒕𝒓𝒆𝒏𝒂𝒓 𝒎𝒂𝒔 𝒔𝒆𝒈𝒖𝒊𝒅𝒐. \n`)
+}
+}
+break
+
+
+
+
+case 'minar' : {
+if(!isReg) return enviar(respuesta.registro)
+if(!isGroup) return enviar(respuesta.grupos)
+const isMin = checkMinar(sender)
+if(isMin) {
+const ahora = Date.now()
+const time = timeMinar(sender)
+const result = ahora - time
+const resultado = (0 - result) / 1000;
+return enviar(`𝑪𝒉𝒂𝒎𝒃𝒆𝒂𝒏𝒅𝒐... ${runtime(resultado)} `)
+} else {
+const time = 24* 60* 60* 1000
+await addMinar(sender,time)
+const numbeR = [5, 6, 7, 8, 9, 10];
+const randomIndex = Math.floor(Math.random() * numbeR.length);
+const monto = numbeR[randomIndex];
+enviar(`\n               ★━━━ 𝐌𝐈𝐍𝐀𝐍𝐃𝐎... ━━━★\n💰 Descubriste oro puro y obtuviste *₹${monto} Rupias* \n💬 ❝ 🌟 𝑮𝒓𝒂𝒄𝒊𝒂𝒔 𝒂𝒍 𝑮𝒓𝒆𝒎𝒊𝒐 𝒅𝒆 𝑴𝒊𝒏𝒆𝒓𝒐𝒔 ⛏ 𝒔𝒆 𝒈𝒂𝒓𝒂𝒏𝒕𝒊𝒛𝒂 𝑺𝒖𝒆𝒍𝒅𝒐 𝑴𝒊𝒏𝒊𝒎𝒐 𝒅𝒆 *₹5 Rupias* 🪙.❞\n\n⏳ 𝑽𝒖𝒆𝒍𝒗𝒆 𝒆𝒏 24 𝒉𝒐𝒓𝒂𝒔.\n`)
+await addkoin(sender,monto)
+}
+}
+break 
+
+
+    case "ruleta": {
+if (!q) return enviar(`Indique un monto para apostar, ejemplo .ruleta 4`);
+if (!isReg) return enviar(respuesta.registro)
+const montto = q
+const monto = (montto * 1) / 1
+if (isNaN(monto)) return enviar(`Indique un monto válido en coins`);
+if (monto > MoneyOfSender(sender)) return enviar(`No tienes suficiente dinero`);
+if (monto > 5) return enviar('La apuesta no debe ser mayor a 5 Rupias');
+const isMinxxx = checkRuleta(sender)
+if(isMinxxx) {
+const ahora = Date.now()
+const time = timeRuleta(sender)
+const result = ahora - time
+const resultado = (0 - result) / 1000;
+return enviar(`Espere... ${runtime(resultado)} `)
+} else {
+const time = 24* 60* 60* 1000
+await addRuleta(sender,time)
+const ppt = ["muere", "vive"]; // Posibilidades
+const pptb = ppt[Math.floor(Math.random() * ppt.length)];  // Elección aleatoria del sistema
+let vit;
+
+// Modo Duelo Letal
+if (pptb === "muere") {
+    vit = `💭「𝙍𝙖𝙯𝙚𝙧, 𝙚𝙡 𝙎𝙞𝙣 𝙈𝙞𝙚𝙙𝙤 🐺 𝙖𝙥𝙪𝙣𝙩𝙖 𝙖 𝙡𝙖 𝙘𝙖𝙗𝙚𝙯𝙖 𝙙𝙚 ${pushname} 😨🔫」\n💭「𝙍𝙖𝙯𝙚𝙧 🐺 𝙖𝙥𝙧𝙚𝙩𝙖 𝙚𝙡 𝙜𝙖𝙩𝙞𝙡𝙡𝙤... 💥 𝘽𝙊𝙊𝙈!」\n💭「${pushname} 𝙝𝙖 𝙘𝙖í𝙙𝙤 𝙮 𝙥𝙚𝙧𝙙𝙞ó ${monto} Rupias 🪙」`;
+    await delkoin(sender, monto);
+    // El jugador pierde
+} else if (pptb === "vive") {
+    vit = `💭「𝙍𝙖𝙯𝙚𝙧, 𝙚𝙡 𝙎𝙞𝙣 𝙈𝙞𝙚𝙙𝙤 🐺 𝙖𝙥𝙪𝙣𝙩𝙖 𝙖 𝙡𝙖 𝙘𝙖𝙗𝙚𝙯𝙖 𝙙𝙚 ${pushname} 😨🔫」\n💭「𝙍𝙖𝙯𝙚𝙧 🐺 𝙖𝙥𝙧𝙚𝙩𝙖 𝙚𝙡 𝙜𝙖𝙩𝙞𝙡𝙡𝙤... 💥 𝘽𝙊𝙊𝙈!」\n💭「𝙀𝙨 𝙪𝙣𝙖 𝙗𝙧𝙤𝙢𝙖, ${pushname} 𝙨𝙤𝙗𝙧𝙚𝙫𝙞𝙫𝙚 𝙮 𝙜𝙖𝙣𝙖 ${monto} Rupias 🪙」`;
+    await addkoin(sender, monto);
+    // El jugador gana
+}
+
+const datatt = `\n╭━━━╾⭑✦  ✦⭑╼━━━╮\n         ⌬ 𝙍𝙐𝙇𝙀𝙏𝘼 𝙍𝙐𝙎𝘼 ⌬\n${vit}\n⌛ 𝙑𝙪𝙚𝙡𝙫𝙚 𝙚𝙣 24 𝙝𝙤𝙧𝙖𝙨...\n╰━━━╾⭑✦ ⬤ ✦⭑╼━━━╯\n`;
+
+
+enviar(datatt);
+}
+}
+        break
+
+
+
+
+case "pescar": {
+if (q) return enviar(`no ponga ninguna palabra solo /pescar`);
+if (!isReg) return enviar(respuesta.registro)
+const isMinxxx = checkPescar(sender)
+if(isMinxxx) {
+const ahora = Date.now()
+const time = timePescar(sender)
+const result = ahora - time
+const resultado = (0 - result) / 1000;
+return enviar(`Espere... ${runtime(resultado)} `)
+} else {
+const time = 8 * 60 * 60 * 1000;
+await addPescar(sender,time)
+const ppt = ["delfin", "pulpo","pez","pez2","pez3","zapato"]; // Posibilidades
+const pptb = ppt[Math.floor(Math.random() * ppt.length)];  // Elección aleatoria del sistema
+let vit;
+
+// Cazador Marino
+if (pptb === "delfin") {
+    vit = `💭「𝙃𝙖𝙨 𝙖𝙩𝙧𝙖𝙥𝙖𝙙𝙤 𝙪𝙣 🦈 𝙮 𝙖𝙡 𝙫𝙚𝙣𝙙𝙚𝙧𝙡𝙤 𝙖 𝙆𝙖𝙞 🐯 𝙜𝙖𝙣𝙖𝙨 20 𝙙𝙚 𝙀𝙓𝙋 📚」`;
+    await addXp(sender, 20);
+    // El jugador gana
+} else if (pptb === "pulpo") {
+    vit = `💭「𝙃𝙖𝙨 𝙖𝙩𝙧𝙖𝙥𝙖𝙙𝙤 𝙪𝙣 🐙 𝙮 𝙖𝙡 𝙫𝙚𝙣𝙙𝙚𝙧𝙡𝙤 𝙖 𝙆𝙖𝙞 🐯 𝙧𝙚𝙘𝙞𝙗𝙚𝙨 8 𝙍𝙪𝙥𝙞𝙖𝙨 💎」`;
+    await addkoin(sender, 8);
+} else if (pptb === "pez") {
+    vit = `💭「𝙃𝙖𝙨 𝙖𝙩𝙧𝙖𝙥𝙖𝙙𝙤 𝙪𝙣 🐠 𝙮 𝙖𝙡 𝙫𝙚𝙣𝙙𝙚𝙧𝙡𝙤 𝙖 𝙆𝙖𝙞 🐯 𝙧𝙚𝙘𝙞𝙗𝙚𝙨 4 𝙍𝙪𝙥𝙞𝙖𝙨 💎 𝙮 5 𝙙𝙚 𝙀𝙓𝙋 📚」`;
+    await addkoin(sender, 4);
+    await addXp(sender, 5);
+} else if (pptb === "pez2") {
+    vit = `💭「𝙃𝙖𝙨 𝙖𝙩𝙧𝙖𝙥𝙖𝙙𝙤 𝙪𝙣 🐟 𝙮 𝙖𝙡 𝙫𝙚𝙣𝙙𝙚𝙧𝙡𝙤 𝙖 𝙆𝙖𝙞 🐯 𝙧𝙚𝙘𝙞𝙗𝙚𝙨 3 𝙍𝙪𝙥𝙞𝙖𝙨 💎 𝙮 3 𝙙𝙚 𝙀𝙓𝙋 📚」`;
+    await addkoin(sender, 3);
+    await addXp(sender, 3);
+} else if (pptb === "pez3") {
+    vit = `💭「𝙃𝙖𝙨 𝙖𝙩𝙧𝙖𝙥𝙖𝙙𝙤 𝙪𝙣 🐡 𝙮 𝙖𝙡 𝙫𝙚𝙣𝙙𝙚𝙧𝙡𝙤 𝙖 𝙆𝙖𝙞 🐯 𝙧𝙚𝙘𝙞𝙗𝙚𝙨 1 𝙍𝙪𝙥𝙞𝙖 💎 𝙮 2 𝙙𝙚 𝙀𝙓𝙋 📚」`;
+    await addkoin(sender, 1);
+    await addXp(sender, 2);
+} else if (pptb === "zapato") {
+    vit = `💭「𝙃𝙖𝙨 𝙖𝙩𝙧𝙖𝙥𝙖𝙙𝙤 𝙪𝙣 🥾 𝙮 𝙖𝙡 𝙩𝙧𝙖𝙩𝙖𝙧 𝙙𝙚 𝙫𝙚𝙣𝙙𝙚𝙧𝙡𝙤 𝙖 𝙆𝙖𝙞 🐯, 𝙚́𝙡 𝙨𝙚 𝙧𝙞𝙚 🤣 𝙙𝙚 𝙩𝙞 🥲」`;
+}
+
+const datatt = `\n╔════ ⭑✦.   ✦⭑ ════╗\n         ❖ 𝙋𝙀𝙎𝘾𝘼 𝙀𝙉 𝙀𝙇 𝙈𝘼𝙍 ❖\n${vit}\n⌛ 𝙑𝙪𝙚𝙡𝙫𝙚 𝙚𝙣 8 𝙝𝙤𝙧𝙖𝙨...\n╚════ ⭑✦ ❖ ✦⭑ ════╝\n`;
+
+
+enviar(datatt);
+}
+}
+        break
+
+
+
+
+
+
+
+case 'listreg' : {
+R_ = []
+teks = '*REGISTRADOS* 😼\n'
+for(let R of registro){
+teks += `• @${R.id.split('@')[0]}\n`
+R_.push(R.id)
+}
+teks += '• ' + registro.length
+mentions(teks,R_,true)
+}
+break 
+
+
+
+
+case 'regalar':
+case 'tradecoin':
+case 'tradecoins':
+case 'enviarcoins':
+case 'enviar': {
+  if (!isGroup) return enviar("⚠️ Este comando solo funciona en grupos.");
+
+  (async () => {
+    try {
+      const mencionado = obtenerMencionado(info); // destinatario
+      const emisor = sender; // quien envía las monedas
+      const monto = Number(args[1]);
+
+      if (!mencionado) return enviar("⚠️ Debes mencionar a alguien para enviarle monedas.\nEj: .regalar @usuario 100");
+      if (mencionado === emisor) return enviar("⚠️ No puedes enviarte monedas a ti mismo.");
+      if (isNaN(monto) || monto <= 0) return enviar("⚠️ Ingresa una cantidad válida de monedas.\nEj: .regalar @usuario 100");
+
+      const saldoEmisor = await MoneyOfM(emisor);
+      if (saldoEmisor < monto) return enviar("❌ No tienes suficientes monedas para hacer esta transferencia.");
+
+      // Realizar transferencia
+      await delkoin(emisor, monto);
+      await addkoin(mencionado, monto);
+      await sleep(100);
+
+      const nuevoSaldo = await MoneyOfM(emisor);
+      enviar(`✅ Transferencia completada.\nUsted envió *₹${monto} Rupias.*`, {
+        mentions: [emisor, mencionado]
+      });
+    } catch (e) {
+      enviar('❌ Error: ' + e.message);
+    }
+  })();
+}
+break;
+
+
+
+
+
+
+
+
+
+case 'rep' : case 'mirep' : case 'mireputacion':
+if(!isReg) return enviar(respuesta.registro)
+const myrep = repUser(sender)
+const mitulamide30milimetros = `\n╭━━━╾⭑✦REPUTACIÓN✦⭑╼━━━╮\n𝑳𝒂 𝑹𝒆𝒑𝒖𝒕𝒂𝒄𝒊𝒐𝒏 𝒅𝒆 ${pushname} 𝒆𝒔 𝒅𝒆 ${myrep}.\n`
+if (myrep < 20) {
+    await Naufra.sendMessage(from, {
+        image: { url: "https://i.postimg.cc/NfJfvsBW/Untitled-05-12-2024-09-16-50-1.png" },
+        caption: mitulamide30milimetros
+    }, { quoted: info });
+} else if (myrep >= 21 && myrep <= 40) {
+    await Naufra.sendMessage(from, {
+        image: { url: "https://i.postimg.cc/PxjdQNQ8/Untitled-05-12-2024-09-16-50-2.png" },
+        caption: mitulamide30milimetros
+    }, { quoted: info });
+} else if (myrep >= 41 && myrep <= 60) {
+    await Naufra.sendMessage(from, {
+        image: { url: "https://i.postimg.cc/HL5pMbXg/Untitled-05-12-2024-09-16-50-3.png" },
+        caption: mitulamide30milimetros
+    }, { quoted: info });
+} else if (myrep >= 61 && myrep <= 80) {
+    await Naufra.sendMessage(from, {
+        image: { url: "https://i.postimg.cc/brWX3NWB/IMG-20241223-WA0014.jpg" },
+        caption: mitulamide30milimetros
+    }, { quoted: info });
+} else {
+    await Naufra.sendMessage(from, {
+        image: { url: "https://i.postimg.cc/Cx9hdcZ7/Untitled-05-12-2024-09-16-50-5.png" },
+        caption: mitulamide30milimetros
+    }, { quoted: info });
+}
+
+break 
+
+case 'rank' : case 'rankrep' : 
+if(!isGroup) return 
+if(!isGroupAdmins) return enviar(respuesta.admin)
+let teks2 = `\n▭▬ ۞ ▬▛ ༼⁠ᘛ 𝑳𝒖𝒏𝒂-𝑩𝒐𝒕 ᘚ༽ ▜▬ ۞ ▬▭\n*༻❦ 𝐑𝐀𝐍𝐊𝐈𝐍𝐆 𝐃𝐄 𝐑𝐄𝐏𝐔𝐓𝐀𝐂𝐈𝐎𝐍 ❦༺\n`;
+registro.sort((a, b) => b.rep - a.rep) // Ordena de mayor a menor
+       .slice(0, 10) // Toma solo los 10 primeros
+       .forEach((usuario, indice) => {
+           teks2 += `• 🚩Numero ${indice + 1}: *${usuario.nombre}* | *${usuario.rep}* de Reputación\n`;
+       });
+enviar(teks2)
+break 
+
+case 'rankcoins': {
+  if (!isGroup) return;
+  if(!isGroupAdmins) return enviar(respuesta.admin)
+  const pathi = './settings/Grupo/Json/registros.json';
+
+  // Leer los datos actualizados en el momento
+  const registro = JSON.parse(fs.readFileSync(pathi, 'utf8'));
+
+  let rankingMensaje = `*🏆 RANKING DE MILLONARIOS*\n\nTOP.  USUARIO.   RUPIAS\n\n`;
+
+  // Convertir a array si registro es un objeto
+  const rankingArray = Array.isArray(registro)
+    ? registro
+    : Object.entries(registro).map(([jid, data]) => ({
+        nombre: data.nombre || jid.split('@')[0],
+        dinero: data.dinero || 0,
+      }));
+
+  rankingArray
+    .sort((a, b) => b.dinero - a.dinero)
+    .slice(0, 10)
+    .forEach((usuario, index) => {
+      rankingMensaje += `• ${index + 1}. *${usuario.nombre}* ➫ _${usuario.dinero}_ Rupias\n`;
+    });
+
+  enviar(rankingMensaje);
+}
+break;
+
+
+
+
+case 'ranknivel':{
+if(!isGroup) return 
+if(!isGroupAdmins) return enviar(respuesta.admin)
+let teks = `\n*RANKING DE NIVEL* :\nTOP.   USUARIO.   NIVEL\n`
+registro.sort((a,b) => b.nivel - a.nivel).forEach((usuario,index) => {
+teks +=`• ${index + 1 }.     *${usuario.nombre}*  ➫  _*${usuario.nivel}*_\n`
+});
+enviar(teks)
+}
+break 
+
+case "tienda":
+
+if (!q) return enviar(`\n✦━───༺༻───━✦\n🎀❖ 𝓣𝓘𝓔𝓝𝓓𝓐 ❖🎀\n\n🐾💬 "𝓑𝓲𝓮𝓷𝓿𝓮𝓷𝓲𝓭𝓸 𝓪 𝓵𝓪 𝓽𝓲𝓮𝓷𝓭𝓪 🌙"\n━━━━━━━━━━━━━━━\n🍀 𝘼𝙧𝙩𝙞𝙘𝙪𝙡𝙤 1️⃣:\n👉 *.tienda 1* 👈\n🏷️ 50 𝓒𝓸𝓲𝓷𝓼 🪙 🔁 200 𝓔𝓧𝓟 📚\n\n🌟 𝘼𝙧𝙩𝙞𝙘𝙪𝙡𝙤 2️⃣:\n👉 *.tienda 2* 5 Los dragones 👈\n🏷️ 50 𝓒𝓸𝓲𝓷𝓼 🪙 🔁 𝓒𝓪𝓶𝓫𝓲𝓪 𝓷𝓸𝓶𝓫𝓻𝓮 𝓭𝓮 𝓻𝓪𝓷𝓰𝓸𝓼\n( .𝓽𝓲𝓮𝓷𝓭𝓪 2 + 𝓷𝓲𝓿𝓮𝓵 𝓭𝓮 𝓻𝓪𝓷𝓰𝓸 + 𝓷𝓸𝓶𝓫𝓻𝓮𝓝𝓾𝓮𝓿𝓸 )\n\n💎 𝘼𝙧𝙩𝙞𝙘𝙪𝙡𝙤 3️⃣:\n👉 *.emojimix 😇+😈* 👈\n🏷️ 1 𝓒𝓸𝓲𝓷 🪙 🔁 𝓒𝓸𝓶𝓫𝓲𝓷𝓪 🌀 𝓮𝓶𝓸𝓳𝓲𝓼.\n\n🎨 𝘼𝙧𝙩𝙞𝙘𝙪𝙡𝙤 4️⃣:\n👉 *.sticker* 👈\n🏷️ 1 𝓒𝓸𝓲𝓷 🪙 🔁 𝓒𝓻𝓮𝓪 𝓼𝓽𝓲𝓬𝓴𝓮𝓻𝓼 𝓬𝓸𝓷 𝓯𝓸𝓽𝓸𝓼 𝓸 𝓖𝓘𝓕𝓼.\n\n✦━───༺༻───━✦\n`);
+
+
+if (q.startsWith("1")) {
+    if (coins < 50) return enviar("❌ No tienes suficientes Reales para hacer esta compra. Necesitas al menos 50 Rupias.");
+    await delkoin(sender, 50);
+    await addXp(sender, 200);
+
+    return enviar(`🐱💬 Gracias ${pushname}, cambiaste 50 Rupias por 200 EXP.`);
+}
+
+if (q.startsWith("2")) {
+    const args = q.split(" ");
+    const nivel = parseInt(args[1]);
+    const nuevoNombre = args.slice(2).join(" ");
+
+    if (isNaN(nivel) || !nuevoNombre) {
+        return enviar("❌ Usa el comando correctamente: .tienda 2 <nivel> <nuevo nombre>\nEjemplo: .tienda 2 8 Los Poderosos");
+    }
+
+    if (coins < 50) {
+        return enviar("❌ No tienes suficientes Coins para cambiar el nombre del rango. Necesitas 50 Coins.");
+    }
+
+    const path = './settings/rangos.json';
+    let rangosData;
+
+    try {
+        rangosData = JSON.parse(fs.readFileSync(path));
+    } catch (e) {
+        return enviar("⚠️ Error al leer los rangos. Asegúrate de que el archivo exista y esté bien formado.");
+    }
+
+    rangosData[nivel] = nuevoNombre;
+
+    try {
+        fs.writeFileSync(path, JSON.stringify(rangosData, null, 2));
+        await delkoin(sender, 50);
+
+        return enviar(`✅ ¡Perfecto, ${pushname}!\nHas cambiado el rango del nivel *${nivel}* a:\n✨ *${nuevoNombre}* ✨\nY se descontaron 50 Rupias 🪙`);
+    } catch (e) {
+        return enviar("⚠️ No se pudo guardar el nuevo nombre. Intenta de nuevo.");
+    }
+}
+
+break;
+
+//DESCARGAS
+
+
+//nesecitas api
+
+
+// ══════════════════════════════════════════════════════════
+// 📦 COMANDOS: DESCARGAS (YouTube, TikTok, Instagram, Facebook, X/Twitter, MediaFire)
+// ══════════════════════════════════════════════════════════
+case 'playvideo':
+case 'ytmp4': {
+if(!isReg) return enviar(respuesta.registro)
+  if (!q)
+    return enviar('❌ Escribe un nombre o link de YouTube');
+  try {
+
+
+
+    // Endpoint info del video
+    const apiURL =
+      `${APINAUFRA}/ytinfo?apikey=${NAUFRA_KEY}&url=${encodeURIComponent(q.trim())}`;
+
+    const apiData = await fetchJson(apiURL);
+
+    // SI YTINFO FUNCIONA
+    if (apiData && apiData.Estado === "online") {
+
+      const data = apiData.Resultado;
+
+      await Naufra.sendMessage(from, {
+        image: { url: data.Miniatura },
+        caption: `「✪」 *${data.Titulo}*\n\n*ⴵ Duración:* ${data.Duracion}\n*✐ Canal:* ${data.Canal.Nombre}\n*👁 Vistas:* ${data.Visualizaciones}\n*🜸 Link:* ${data.EnlaceYoutube}`
+      }, { quoted: info });
+
+      await Naufra.sendMessage(from, {
+        video: { url: `${data.EnlaceDescarga}&apikey=${NAUFRA_KEY}` }, // 🔑 Agregar key también aquí
+        mimetype: 'video/mp4',
+        caption: data.Titulo
+      }, { quoted: info });
+
+      return;
+    }
+
+    // SI YTINFO FALLA → DESCARGA IGUAL
+    const videoURL =
+      `${APINAUFRA}/ytmp4?apikey=${NAUFRA_KEY}&url=${encodeURIComponent(q.trim())}`;
+
+    await Naufra.sendMessage(from, {
+      video: { url: videoURL },
+      mimetype: 'video/mp4',
+      caption: q
+    }, { quoted: info });
+
+  } catch (e) {
+
+    console.log("ERROR PLAYVIDEO:", e);
+
+    enviar('❌ Error descargando video');
+
+  }
+
+}
+break;
+
+case 'playdoc': {
+if(!isReg) return enviar(respuesta.registro)
+if (!q)
+return enviar('❌ Escribe un nombre o link de YouTube');
+
+
+
+try {
+
+const apiURL =
+`${APINAUFRA}/ytinfo?apikey=${NAUFRA_KEY}&url=${encodeURIComponent(q.trim())}`;
+
+const apiData = await fetchJson(apiURL);
+
+// SI YTINFO FUNCIONA
+if (apiData && apiData.Estado === "online") {
+
+const data = apiData.Resultado;
+
+await Naufra.sendMessage(from, {
+image: { url: data.Miniatura },
+caption: `「✪」 *${data.Titulo}*\n\n*ⴵ Duración:* ${data.Duracion}\n*✐ Canal:* ${data.Canal.Nombre}\n*👁 Vistas:* ${data.Visualizaciones}\n*🜸 Link:* ${data.EnlaceYoutube}\n`
+}, { quoted: info });
+
+
+await Naufra.sendMessage(from, {
+document: { url: `${data.EnlaceDescarga}&apikey=${NAUFRA_KEY}` },
+mimetype: 'video/mp4',
+fileName: `${data.Titulo}.mp4`
+}, { quoted: info });
+
+return;
+}
+
+
+// SI YTINFO FALLA → DESCARGA IGUAL
+const videoURL =
+`${APINAUFRA}/ytmp4?apikey=${NAUFRA_KEY}&url=${encodeURIComponent(q.trim())}`;
+
+await Naufra.sendMessage(from, {
+document: { url: videoURL },
+mimetype: 'video/mp4',
+fileName: `video.mp4`
+}, { quoted: info });
+
+} catch (e) {
+
+console.log("ERROR MP4DOC:", e);
+
+enviar('❌ Error enviando documento');
+
+}
+
+}
+break;
+
+case 'play2': {
+if(!isReg) return enviar(respuesta.registro)
+if (!q) return enviar('❌ Escribe un nombre o link de YouTube')
+
+try {
+
+let query = encodeURIComponent(q.trim())
+
+// INFO
+let apiURL = `${APINAUFRA}/ytinfo?apikey=${NAUFRA_KEY}&url=${query}`
+let apiData = await fetchJson(apiURL)
+
+if (apiData && apiData.Estado === "online" && apiData.Resultado) {
+
+let data = apiData.Resultado
+
+await Naufra.sendMessage(from, {
+image: { url: data.Miniatura },
+caption: `「✪」 *${data.Titulo}*\n\nⴵ Duración: ${data.Duracion}\n✐ Canal: ${data.Canal.Nombre}\n👁 Vistas: ${data.Visualizaciones}\n\n📥 Descargando audio (modo iPhone)... Esto será un poco más lento que el /play, así que usa esto solo si tienes iPhone`
+}, { quoted: info })
+
+// AUDIO COMPATIBLE CON IPHONE
+await Naufra.sendMessage(from, {
+audio: {
+url: `${APINAUFRA}/ytmp3file?apikey=${NAUFRA_KEY}&url=${encodeURIComponent(data.EnlaceYoutube)}`
+},
+mimetype: 'audio/mpeg',
+ptt: false
+}, { quoted: info })
+
+return
+}
+
+// FALLBACK
+await Naufra.sendMessage(from, {
+audio: {
+url: `${APINAUFRA}/ytmp3file?apikey=${NAUFRA_KEY}&url=${query}`
+},
+mimetype: 'audio/mpeg',
+ptt: false
+}, { quoted: info })
+
+} catch (e) {
+
+console.log("ERROR PLAY2:", e)
+enviar('❌ Error descargando audio')
+
+}
+
+}
+break
+
+
+case 'play': {
+if(!isReg) return enviar(respuesta.registro)
+if (!q) return enviar('❌ Escribe un nombre o link de YouTube')
+
+try {
+
+let query = encodeURIComponent(q.trim())
+
+// INFO DEL VIDEO
+let apiURL = `${APINAUFRA}/ytinfo?apikey=${NAUFRA_KEY}&url=${query}`
+
+let apiData = await fetchJson(apiURL)
+
+// SI LA API RESPONDE BIEN
+if (apiData && apiData.Estado === "online" && apiData.Resultado) {
+
+let data = apiData.Resultado
+
+await Naufra.sendMessage(from, {
+image: { url: data.Miniatura },
+caption: `「✪」 *${data.Titulo}*\n\n*ⴵ Duración:* ${data.Duracion}\n*✐ Canal:* ${data.Canal.Nombre}\n*👁 Vistas:* ${data.Visualizaciones}\n*🜸 Link:* ${data.EnlaceYoutube}\n\n*📥 Descargando audio...*`
+}, { quoted: info })
+
+// AUDIO
+await Naufra.sendMessage(from, {
+audio: {
+url: `${APINAUFRA}/ytmp3?apikey=${NAUFRA_KEY}&url=${encodeURIComponent(data.EnlaceYoutube)}`
+},
+mimetype: 'audio/mpeg',
+ptt: false
+}, { quoted: info })
+
+return
+
+}
+
+
+// SI FALLA YTINFO - YT-DLP LOCAL SIN API
+try {
+  const { execSync } = require('child_process');
+  const fs2 = require('fs');
+  const archivo = `/tmp/play_${Date.now()}.mp3`;
+  const busqueda = query.startsWith('http') ? query : `ytsearch1:${query}`;
+  execSync(`yt-dlp -x --audio-format mp3 -o "${archivo}" --no-playlist "${busqueda}"`, {timeout: 120000});
+  await Naufra.sendMessage(from, { audio: fs2.readFileSync(archivo), mimetype: 'audio/mpeg', ptt: false }, { quoted: info });
+  try { fs2.unlinkSync(archivo) } catch(e) {}
+} catch(e2) { console.log("ERROR YT-DLP", e2); enviar('❌ Error descargando música'); }
+
+} catch (e) {
+
+console.log("ERROR PLAY:", e)
+
+enviar('❌ Error descargando música')
+
+}
+
+}
+break
+
+
+
+
+
+case 'fb':
+case 'facebook': {
+if(!isReg) return enviar(respuesta.registro)
+    if (!q)
+        return enviar('❌ Escribe un link de Facebook');
+
+    
+
+    try {
+
+      
+        // URL de descarga directa (no JSON)
+        const videoURL = `${APINAUFRA}/fbvideo?apikey=${NAUFRA_KEY}&url=${encodeURIComponent(q.trim())}`;
+
+        // Enviar video directamente al bot
+        await Naufra.sendMessage(from, {
+            video: { url: videoURL },
+            mimetype: 'video/mp4',
+            caption: `*🎬 Video de Facebook*\n${q}`
+        }, { quoted: info });
+
+    } catch (e) {
+        console.log("ERROR FBVIDEO:", e);
+        enviar('❌ Error descargando video de Facebook');
+    }
+
+}
+break;
+
+
+case 'tiktok': {
+if(!isReg) return enviar(respuesta.registro)
+    if (!q)
+        return enviar('❌ Escribe un link de TikTok');
+
+    try {
+
+        // API key del usuario (puedes sacarla de tu DB si quieres dinámico)
+        
+        // Endpoint directo de descarga TikTok
+        let videoURL = "";
+    const r = await axios.get(`https://www.tikwm.com/api/?url=${encodeURIComponent(q.trim())}`);
+    const d = r.data?.data;
+    videoURL = d?.play || d?.wmplay || d?.hdplay;
+    // titulo de TikWM - no reasignar q
+    if (!videoURL) throw new Error("TikWM sin video");
+
+        // Opcional: miniatura y título con un endpoint /ttinfo
+        // Por simplicidad aquí solo enviamos el video directamente
+        await Naufra.sendMessage(from, {
+            video: { url: videoURL },
+            mimetype: 'video/mp4',
+            caption: `*🎬 Video de TikTok*\n${q}`
+        }, { quoted: info });
+
+    } catch (e) {
+        console.log("ERROR TIKTOK:", e);
+        enviar('❌ Error descargando video de TikTok');
+    }
+
+}
+break;
+
+case 'x':
+case 'twitter': {
+if(!isReg) return enviar(respuesta.registro)
+
+    if (!q)
+        return enviar('❌ Escribe un link de X (Twitter)');
+
+    try {
+
+        // Endpoint de descarga de X
+        const videoURL = `${APINAUFRA}/twitter?apikey=${NAUFRA_KEY}&url=${encodeURIComponent(q.trim())}`;
+
+        // Enviar video directamente
+        await Naufra.sendMessage(from, {
+            video: { url: videoURL },
+            mimetype: 'video/mp4',
+            caption: `*🐦 Video de X (Twitter)*\n${q}`
+        }, { quoted: info });
+
+    } catch (e) {
+        console.log("ERROR TWITTER:", e);
+        enviar('❌ Error descargando video de X (Twitter)');
+    }
+
+}
+break;
+
+case 'mediafire': {
+if(!isReg) return enviar(respuesta.registro)
+    if (!q) return enviar('❌ Envia un link de MediaFire');
+
+    enviar("📥 Descargando archivo...");
+
+    try {
+
+        const axios = require("axios");
+
+        const apiURL = `${APINAUFRA}/mediafire-dl?apikey=${NAUFRA_KEY}&url=${encodeURIComponent(q)}&t=${Date.now()}`;
+
+        const response = await axios.get(apiURL, {
+            responseType: 'arraybuffer'
+        });
+
+        // Obtener nombre desde header
+        let fileName = "archivo";
+
+        const disposition = response.headers['content-disposition'];
+
+        if (disposition && disposition.includes("filename=")) {
+            fileName = disposition
+                .split("filename=")[1]
+                .replace(/"/g, "")\n                .trim();\n        }\n\n        const mimeType = response.headers['content-type'] || 'application/octet-stream';\n\n        await Naufra.sendMessage(from, {\n            document: Buffer.from(response.data),\n            mimetype: mimeType,\n            fileName: fileName\n        }, { quoted: info });\n\n    } catch (e) {\n        console.log(e);\n        enviar('❌ Error descargando archivo');\n    }\n\n}\nbreak;\n\ncase 'instagram': {\nif(!isReg) return enviar(respuesta.registro)\n    if (!q)\n        return enviar('❌ Escribe un link de Instagram');\n\n    try {\n        // Endpoint directo de descarga Instagram\n        let videoURL = '';\n    try {\n      const r1 = await axios.get('https://api.vreden.my.id/api/igdownload?url=' + encodeURIComponent(q.trim()));\n      const res = r1.data?.result;\n      if (Array.isArray(res) && res[0]?.url) videoURL = res[0].url;\n      else if (res?.url) videoURL = res.url;\n    } catch(e) {}\n    if (!videoURL) {\n      const r2 = await axios.get('https://api.siputzx.my.id/api/d/igdl?url=' + encodeURIComponent(q.trim()));\n      const d2 = r2.data?.data;\n      if (Array.isArray(d2) && d2[0]?.url) videoURL = d2[0].url;\n      else if (d2?.url) videoURL = d2.url;\n    }\n    if (!videoURL) throw new Error('IG sin video');\n\n        // Enviar video directamente al bot\n        await Naufra.sendMessage(from, {\n            video: { url: videoURL },\n            mimetype: 'video/mp4',\n            caption: `*🎬 Video de Instagram*\n${q}`\n        }, { quoted: info });\n\n    } catch (e) {\n        console.log("ERROR INSTAGRAM:", e);\n        enviar('❌ Error descargando video de Instagram');\n    }\n\n}\nbreak;\n\n\n//nesecitas api\n\n// ══════════════════════════════════════════════════════════\n// 📦 COMANDOS: BUSQUEDA E INTELIGENCIA ARTIFICIAL (horoscopo, wikipedia, google, simi)\n// ══════════════════════════════════════════════════════════\ncase 'pinterest':\ncase 'pin': {\nif(!isReg) return enviar(respuesta.registro)\n  if (!q)\n    return enviar('❌ Escribe qué quieres buscar');\n\n  try {\n\n    const apiURL =\n      `${APINAUFRA}/pinterest-search?apikey=${NAUFRA_KEY}&q=${encodeURIComponent(q)}&t=${Date.now()}`;\n\n    await Naufra.sendMessage(from, {\n      image: { url: apiURL },\n      caption: `*📌 Resultado para:* ${q}`\n    }, { quoted: info });\n\n  } catch (e) {\n\n    console.log("ERROR PINTEREST:", e);\n    enviar('❌ Error buscando la imagen');\n\n  }\n\n}\nbreak;\n\ncase 'horoscopo':\ncase 'horóscopo': {\n\n  if (!q) return enviar('❌ Escribe tu signo zodiacal.\nEjemplo: .horoscopo aries');\n\n  const signo = q.toLowerCase().trim();\n\n  enviar("🔮 Consultando tu horóscopo del día...");\n\n  try {\n    \n\n    const apiURL = `${APINAUFRA}/horoscopo?apikey=${NAUFRA_KEY}&signo=${encodeURIComponent(signo)}&t=${Date.now()}`;\n\n    const data = await fetchJson(apiURL);\n\n    const mensaje = \n`🔮 *Horóscopo de ${data.signo.toUpperCase()}*\n📅 ${data.fecha}\n\n${data.descripcion}\n\n✨ ¡Que tengas un excelente día!`;\n\n    await Naufra.sendMessage(from, { text: mensaje }, { quoted: info });\n\n  } catch (e) {\n    console.log("ERROR HOROSCOPO:", e);\n    enviar('❌ No pude obtener el horóscopo. Verifica el signo.');\n  }\n\n}\nbreak;\n  \n  \ncase 'wikipedia':\ncase 'wiki': {\nif(!isReg) return enviar(respuesta.registro)\n  if (!q) return enviar('❌ Escribe qué quieres buscar');\n\n  \n  try {\n    \n    // En la misma VPS\n    const apiURL = `${APINAUFRA}/wikipedia?apikey=${NAUFRA_KEY}&q=${encodeURIComponent(q)}&t=${Date.now()}`;\n\n    const data = await fetchJson(apiURL);\n\n    const mensaje = `📚 *${data.titulo}*\n${data.descripcion}\n🔗 ${data.enlace}`;\nawait Naufra.sendMessage(from, { text: mensaje }, { quoted: info });\n\n  } catch (e) {\n    console.log("ERROR WIKI:", e);\n    enviar('❌ Error buscando en Wikipedia');\n  }\n\n}\nbreak;\n\n\ncase 'google':\ncase 'g': {\nif(!isReg) return enviar(respuesta.registro)\n  if (!q) return enviar('❌ Escribe qué quieres buscar en Google');\n\n  \n  try {\n    \n    const apiURL = `${APINAUFRA}/google?apikey=${NAUFRA_KEY}&q=${encodeURIComponent(q)}&t=${Date.now()}`;\n\n    const data = await fetchJson(apiURL);\n\n    const mensaje = `🌐 *${data.titulo}*\n${data.descripcion}\n🔗 ${data.enlace}`;\n\n    await Naufra.sendMessage(from, {\n      text: mensaje\n    }, { quoted: info });\n\n  } catch (e) {\n    console.log("ERROR GOOGLE:", e);\n    enviar('❌ Error buscando en Google');\n  }\n}\nbreak;\n\ncase 'simi': {\nif(!isReg) return enviar(respuesta.registro)\ntry {\n\n  if (!q) return enviar('💬 Usa: /simi texto');\n\n\n  \n\n  const personalidad = encodeURIComponent(\n    "Responde en español como un bot sarcástico, con respuestas largas, un poco agresivo con malas palabras, sexualizado y divertido. Sé corto y con carácter. Usando muchas palabras sexuales y algo agresivas."\n  );\n\n  const texto = encodeURIComponent(q);\n\n  const apiURL = `${APINAUFRA}/chat?apikey=${NAUFRA_KEY}&prompt=${personalidad}%20Pregunta:%20${texto}&t=${Date.now()}`;\n\n  const data = await fetchJson(apiURL);\n\n  if (!data || !data.respuesta) {\n    return enviar('❌ Simi no respondió.');\n  }\n\n  const msg = `\n'💬 ${data.respuesta}\n`.trim();\n\n  enviar(msg);\n\n} catch (e) {\n  console.log(e);\n  enviar('❌ Error con Simi.');\n}\n}\nbreak;\n\n// 📦 COMANDO NUEVO: explica con IA qué hace cualquier otro comando del bot,\n// leyendo directamente el código de este mismo archivo (igual que pediste con "welcome").\ncase 'infocomando':\ncase 'infocmd': {\n\nif (!q) return enviar(`Escribe el nombre del comando que quieres que te explique.\n\nEjemplo: ${prefixo}infocomando welcome`)\n\ntry {\n    const codigoFuente = fs.readFileSync(__filename, 'utf8')\n    const nombreBuscado = q.trim().toLowerCase().replace(prefixo, '')\n\n    // Busca el bloque "case 'nombre':" (o con comillas dobles) en el switch de comandos\n    const patronCase = new RegExp(`case\\s+["']${nombreBuscado}["']\\s*:`, 'i')\n    const inicio = codigoFuente.search(patronCase)\n\n    if (inicio === -1) {\n        return enviar(`❌ No encontré ningún comando llamado *${nombreBuscado}* en el código del bot.`)\n    }\n\n    // Recorta desde el "case" encontrado hasta el próximo "break" (donde suele terminar el comando)\n    const finBreak = codigoFuente.indexOf('break', inicio)\n    let fragmento = finBreak !== -1\n        ? codigoFuente.slice(inicio, finBreak + 5)\n        : codigoFuente.slice(inicio, inicio + 1500)\n\n    // Límite de seguridad para no mandar textos gigantes a la IA\n    if (fragmento.length > 3500) fragmento = fragmento.slice(0, 3500)\n\n    enviar('🤖 Analizando el comando, un momento...')\n\n    const promptIA = encodeURIComponent(\n        `Eres un asistente que explica en español y en lenguaje simple (sin tecnicismos de programación) qué hace un comando de un bot de WhatsApp, a partir de su código fuente. Responde breve (máximo 6 líneas), enfocándote en QUÉ HACE el comando para quien lo usa, no en explicar el código línea por línea. Este es el código del comando "${nombreBuscado}":
+
+${fragmento}`\n    )\n\n    const apiURL = `${APINAUFRA}/chat?apikey=${NAUFRA_KEY}&prompt=${promptIA}&t=${Date.now()}`\n    const dataIA = await fetchJson(apiURL)\n\n    if (!dataIA || !dataIA.respuesta) {\n        return enviar('❌ No pude analizar el comando en este momento.')\n    }\n\n    enviar(`🔎 *¿Qué hace "${prefixo}${nombreBuscado}"?*
+
+${dataIA.respuesta}`)\n\n} catch (e) {\n    console.log('Error en infocomando:', e)\n    enviar('❌ Ocurrió un error analizando el comando.')\n}\n\n}\nbreak;\n\n\n\n\n\n// ══════════════════════════════════════════════════════════\n// 📦 COMANDOS: NUEVOS EN LA V6 — API OFICIAL api.naufrabot.com\n// (todos necesitan tu NAUFRA_KEY en settings/settings.json)\n// ══════════════════════════════════════════════════════════\n\n// 🖼️ Mejora una imagen a HD\ncase 'hd':\ncase 'fullhd':\ncase 'remini':\ncase 'mejorar': {\nif(!isReg) return enviar(respuesta.registro)\nconst bufHd = await obtenerImagenDelMensaje()\nif (!bufHd) return enviar(`📌 Envía o responde a una imagen con *${prefixo}${comando}* para mejorarla a HD`)\ntry {\n  enviar('✪ 🔄 Mejorando la calidad de la imagen...')\n  const imgUrl = await subirImagen(bufHd)\n  const resultado = await getBuffer(`${APINAUFRA}/api/hd?apikey=${NAUFRA_KEY}&url=${encodeURIComponent(imgUrl)}`)\n  if (!resultado) throw new Error('La API no devolvió imagen')\n  await Naufra.sendMessage(from, { image: resultado, caption: '✪ ✅ Imagen mejorada en HD' }, { quoted: info })\n  await addXp(sender, 3)\n} catch (e) {\n  console.log('❌ Error en HD:', e)\n  enviar('✪ ⚠️ Error al mejorar la imagen.')\n}\n}\nbreak\n\n// ✂️ Quita el fondo de una imagen\ncase 'removebg':\ncase 'quitarfondo':\ncase 'sinfondo': {\nif(!isReg) return enviar(respuesta.registro)\nconst bufBg = await obtenerImagenDelMensaje()\nif (!bufBg) return enviar(`🖼️ Envía o responde a una imagen con *${prefixo}${comando}* para quitarle el fondo.`)\ntry {\n  enviar('✂️ Quitando el fondo, dame unos segundos...')\n  const imgUrl = await subirImagen(bufBg)\n  const resultado = await getBuffer(`${APINAUFRA}/api/removebg?url=${encodeURIComponent(imgUrl)}&apikey=${NAUFRA_KEY}`)\n  if (!resultado) throw new Error('La API no devolvió imagen')\n  await Naufra.sendMessage(from, { image: resultado, caption: '✂️ *Fondo eliminado*' }, { quoted: info })\n  await addXp(sender, 3)\n} catch (e) {\n  console.log('❌ Error en removebg:', e)\n  enviar('❌ Error quitando el fondo de la imagen, intenta de nuevo.')\n}\n}\nbreak\n\n// 🎨 Genera imágenes con IA\ncase 'imagine':\ncase 'imaginar':\ncase 'dalle':\ncase 'crearimagen': {\nif(!isReg) return enviar(respuesta.registro)\nif (!q) return enviar(`🎨 Escribe qué imagen quieres que la IA genere.
+
+> *Ejemplo:* ${prefixo}imagine un gato astronauta en la luna`)\ntry {\n  enviar('🎨 Generando tu imagen, dame unos segundos...')\n  const resultado = await getBuffer(`${APINAUFRA}/api/imagine?prompt=${encodeURIComponent(q.trim())}&apikey=${NAUFRA_KEY}`)\n  if (!resultado) throw new Error('La API no devolvió imagen')\n  await Naufra.sendMessage(from, { image: resultado, caption: `🎨 *${q.trim()}*` }, { quoted: info })\n  await addXp(sender, 3)\n} catch (e) {\n  console.log('❌ Error en imagine:', e)\n  enviar('❌ Error generando la imagen, intenta de nuevo.')\n}\n}\nbreak\n\n// 🔎 Busca stickers por nombre\ncase 'buscarsticker':\ncase 'stickersearch':\ncase 'ssearch': {\nif(!isReg) return enviar(respuesta.registro)\nif (!q) return enviar(`🔎 Escribe qué sticker quieres buscar.
+
+> *Ejemplo:* ${prefixo}buscarsticker gato bailando`)\ntry {\n  const dataSt = await fetchJson(`${APINAUFRA}/api/stickersearch?q=${encodeURIComponent(q.trim())}&limit=2&apikey=${NAUFRA_KEY}`)\n  if (!dataSt?.status || !dataSt.resultados?.length) return enviar(`❌ No encontré stickers para *"${q.trim()}"*`)\n  for (const opcion of dataSt.resultados.slice(0, 2)) { // máximo 2 para no hacer spam\n    if (!opcion.sticker) continue\n    await Naufra.sendMessage(from, { sticker: { url: opcion.sticker } }, { quoted: info })\n  }\n  await addXp(sender, 1)\n} catch (e) {\n  console.log('❌ Error en buscarsticker:', e)\n  enviar('❌ Error buscando stickers, intenta de nuevo.')\n}\n}\nbreak\n\n// 🦙 Otra IA: Llama\ncase 'llama':\ncase 'meta': {\nif (!q) return enviar(`❌ Escribe una pregunta
+
+> *Ejemplo:* ${prefixo}llama ¿qué es un agujero negro?`)\ntry {\n  const dataLl = await fetchJson(`${APINAUFRA}/llama?apikey=${NAUFRA_KEY}&prompt=${encodeURIComponent(q)}&t=${Date.now()}`)\n  if (!dataLl?.respuesta) return enviar('❌ Llama no respondió, intenta de nuevo.')\n  await Naufra.sendMessage(from, { text: `🦙 *Llama IA*
+
+${dataLl.respuesta}` }, { quoted: info })\n} catch (e) {\n  console.log('❌ Error en llama:', e)\n  enviar('❌ Error usando Llama')\n}\n}\nbreak\n\n// 🌦️ Clima de cualquier ciudad\ncase 'clima':\ncase 'tiempo': {\nif (!q) return enviar(`🌦️ Uso: ${prefixo}${comando} lugar
+
+> *Ejemplo:* ${prefixo}clima Lima`)\ntry {\n  const res = await axios.get(`${APINAUFRA}/api/clima?apikey=${NAUFRA_KEY}&lugar=${encodeURIComponent(q)}`)\n  const d = res.data\n  if (!d?.status) return enviar('❌ Lugar no encontrado')\n  enviar(`╭━〔 🌦 CLIMA 〕━⬣
+🌍 Lugar: ${d.ubicacion?.nombre}, ${d.ubicacion?.pais}
+
+🌡 Temperatura: ${d.clima?.temperatura}°C
+🤒 Sensación: ${d.clima?.sensacion}°C
+💧 Humedad: ${d.clima?.humedad}%
+
+🌬 Viento: ${d.clima?.viento} km/h
+🧭 Dirección: ${d.clima?.direccion_viento}°
+
+🌧 Lluvia: ${d.clima?.lluvia} mm
+☀ Índice UV: ${d.sol?.uv ?? 'N/D'}
+🌧 Prob. lluvia: ${d.sol?.prob_lluvia ?? 'N/D'}%
+╰━━━━━━━━━━━━⬣`)\n} catch (e) {\n  console.log('❌ Error en clima:', e.message)\n  enviar('❌ No pude consultar el clima, intenta de nuevo.')\n}\n}\nbreak\n\n// 🌊 Estado del mar y mareas\ncase 'mareas':\ncase 'marea': {\nif (!q) return enviar(`🌊 Uso: ${prefixo}${comando} lugar
+
+> *Ejemplo:* ${prefixo}mareas Máncora`)\ntry {\n  const res = await axios.get(`${APINAUFRA}/api/mareas?apikey=${NAUFRA_KEY}&lugar=${encodeURIComponent(q)}`)\n  const d = res.data\n  if (!d?.status) return enviar('❌ Lugar no encontrado')\n  const ola = parseFloat(d.mar?.altura_ola) || 0\n  let consejo = '⚠️ No hay datos del mar'\n  if (ola > 0) consejo = ola <= 0.8 ? '🏊 Mar tranquilo, buen momento para nadar'\n    : ola <= 1.5 ? '🌊 Oleaje moderado, nadar con precaución' : '⛔ Oleaje fuerte, no recomendado nadar'\n  enviar(`╭━〔 🌊 ESTADO DE MAREAS 〕━⬣
+🌍 Lugar: ${d.ubicacion?.nombre}, ${d.ubicacion?.pais}
+
+🌊 Altura ola: ${d.mar?.altura_ola ?? 'N/D'} m
+🌡 Temp. mar: ${d.mar?.temperatura_mar ?? 'N/D'}°C
+
+🌙 Pleamar: ${d.mareas?.pleamar ?? 'N/D'}
+🪨 Bajamar: ${d.mareas?.bajamar ?? 'N/D'}
+
+${consejo}
+╰━━━━━━━━━━━━⬣`)\n} catch (e) {\n  console.log('❌ Error en mareas:', e.message)\n  enviar('❌ No pude consultar las mareas, intenta de nuevo.')\n}\n}\nbreak\n\n// 🎮 Perfil de Free Fire por UID\ncase 'perfilff':\ncase 'ffinfo':\ncase 'ff': {\nconst uid = args.find(a => /^\d{6,15}$/.test(a))\nif (!uid) return enviar(`🎮 Uso: *${prefixo}${comando} UID*
+
+> *Ejemplo:* ${prefixo}${comando} 7725371391`)\ntry {\n  enviar(`🔎 Buscando el perfil *${uid}*...`)\n  const { data: d } = await axios.get(`${APINAUFRA}/api/freefire`, { params: { id: uid, apikey: NAUFRA_KEY }, timeout: 70000 })\n  if (!d?.status || !d.perfil) return enviar('❌ No pude obtener ese perfil. Revisa el UID o inténtalo en unos minutos.')\n  const pf = d.perfil, c = d.clan, rg = d.rangos || {}, eq = d.equipamiento || {}, st = d.estadisticas || {}\n  const fmt = n => n == null ? '—' : Number(n).toLocaleString('es-PE')\n  const rangoTxt = (r, pts, unidad) => r ? `*${r.nombre}* (${fmt(r.puntos)} ${unidad})` : (pts ? `*${fmt(pts)} ${unidad}*` : null)\n  const br = rangoTxt(rg.br, rg.br_puntos, 'pts'), cs = rangoTxt(rg.cs, rg.cs_puntos, 'marcas')\n  const NOMBRES = { solo: 'Solo', duo: 'Dúo', escuadra: 'Escuadra', clashSquad: 'Clash Squad' }\n  const modos = Object.keys(NOMBRES).filter(k => st[k]).map(k =>\n    `• *${NOMBRES[k]}:* ${fmt(st[k].partidas)} partidas · ${fmt(st[k].victorias)} victorias · ${fmt(st[k].kills)} kills${st[k].kd != null ? ` · KD ${st[k].kd}` : ''}`)\n  enviar(`🎮 *PERFIL FREE FIRE*
+
+👤 Nick: *${pf.nickname || 'Sin nombre'}*
+🆔 UID: *${uid}*
+🎖️ Nivel: *${pf.nivel ?? '—'}*
+❤️ Likes: *${fmt(pf.likes)}*
+🌎 Región: *${pf.region ?? '—'}*
+🛡️ Clan: *${c?.nombre || 'Sin clan'}*${c?.nivel ? ` · Nv ${c.nivel}` : ''}
+${br || cs ? `\n🏆 *RANGO*\n${br ? `• BR: ${br}
+` : ''}${cs ? `• CS: ${cs}
+` : ''}` : ''}${eq.personaje || eq.arma ? `\n🎒 *EQUIPAMIENTO*\n${eq.personaje ? `• Personaje: ${eq.personaje}
+` : ''}${eq.arma ? `• Arma: ${eq.arma}
+` : ''}${eq.mascota ? `• Mascota: ${eq.mascota}
+` : ''}` : ''}${modos.length ? `\n📊 *ESTADÍSTICAS*\n${modos.join('\n')}\n` : ''}
+📅 Cuenta creada: *${pf.creada ?? '—'}*
+🕹️ Último acceso: *${pf.ultimo_acceso ?? '—'}*${pf.firma ? `\n📝 Bio: ${pf.firma}` : ''}`)\n} catch (e) {\n  console.log('❌ Error en perfilff:', e.response?.status || e.message)\n  enviar('❌ No pude obtener ese perfil. Inténtalo en unos minutos.')\n}\n}\nbreak\n\n// 🛡️ Información de un clan de Free Fire\ncase 'clanff':\ncase 'infoclan': {\nconst idClan = args.find(a => /^\d{4,15}$/.test(a))\nconst region = (args.find(a => /^[a-zA-Z]{2,6}$/.test(a)) || 'US').toUpperCase()\nif (!idClan) return enviar(`🛡️ Uso: *${prefixo}${comando} ID_DEL_CLAN REGION*
+
+> *Ejemplo:* ${prefixo}${comando} 3045678912 US
+
+Regiones: BR, US, SAC, NA, EUROPE, IND, ID, VN, TH, SG, TW`)\ntry {\n  enviar(`🔎 Buscando el clan *${idClan}* (${region})...`)\n  const { data: c } = await axios.get(`${APINAUFRA}/api/freefire/clan`, { params: { id: idClan, region, apikey: NAUFRA_KEY }, timeout: 70000 })\n  if (!c?.status || !c.nombre) return enviar(`❌ No encontré el clan *${idClan}* en la región *${region}*. Revisa el ID y la región.`)\n  enviar(`🛡️ *CLAN FREE FIRE*
+
+🏷️ Nombre: *${c.nombre}*
+🆔 ID: *${idClan}* · 🌎 ${region}${c.nivel ? `\n⭐ Nivel: *${c.nivel}*` : ''}${c.miembros ? `\n👥 Miembros: *${c.miembros}${c.capacidad ? '/' + c.capacidad : ''}*` : ''}${c.capitan ? `\n👑 Capitán: *${c.capitan}*` : ''}${c.creado ? `\n📅 Creado: *${c.creado}*` : ''}`)\n} catch (e) {\n  console.log('❌ Error en clanff:', e.response?.status || e.message)\n  enviar('❌ No pude consultar el clan. Inténtalo en unos minutos.')\n}\n}\nbreak\n\n// 🏅 Tarjeta de nivel con imagen (canvas de la API)\ncase 'nivel':\ncase 'minivel':\ncase 'tarjeta':\ncase 'levelcard': {\nif(!isReg) return enviar(respuesta.registro)\nconst XpN = xpOfsender(sender) || 0\nconst nivelN = levelOfsender(sender)\nconst baseXp = Rxp(sender)\nconst progresoN = Math.max(0, Math.min(100, ((XpN - baseXp) / 1000) * 100)).toFixed(1)\nlet avatarN\ntry { avatarN = await Naufra.profilePictureUrl(sender, 'image') } catch { avatarN = 'https://i.postimg.cc/85NsPp8j/20260131-152616.jpg' }\nconst rangoN = String(Mlevel).replace(/[^\p{L}\p{N} ]/gu, '').trim() || 'Sin rango'\nconst textoN = `*🏅 TU NIVEL*
+
+「✿」 Usuario › @${sender.split('@')[0]}
+❖ Nivel › *${nivelN}* ➜ ${nivelN + 1}
+☆ Experiencia › *${XpN} / ${baseXp + 1000}*
+➨ Progreso › *${progresoN}%*
+✐ Rango › ${Mlevel}
+
+> Sube de nivel con *${prefixo}levelup*`\ntry {\n  const tarjetaN = await getBuffer(`${APINAUFRA}/api/canvas/level?apikey=${NAUFRA_KEY}&avatar=${encodeURIComponent(avatarN)}&user=${encodeURIComponent(pushname || sender.split('@')[0])}&level=${nivelN}&xp=${XpN}&rank=${encodeURIComponent(rangoN)}&progress=${progresoN}`)\n  if (!tarjetaN) throw new Error('sin imagen')\n  await Naufra.sendMessage(from, { image: tarjetaN, caption: textoN, mentions: [sender] }, { quoted: info })\n} catch (e) {\n  // Si la API falla, al menos se manda con la foto de perfil\n  await Naufra.sendMessage(from, { image: { url: avatarN }, caption: textoN, mentions: [sender] }, { quoted: info })\n}\n}\nbreak\n\n// ══════════════════════════════════════════════════════════\n// 📦 COMANDOS: DESCARGAS APK Y VARIOS (parejas, apk, etc.)\n// ══════════════════════════════════════════════════════════\ncase 'descargarapk':\ncase 'apk': {\nif(!isReg) return enviar(respuesta.registro)\n  if (!q)\n    return enviar('❌ Escribe el nombre de la aplicación\nEjemplo: .apk whatsapp');\n\n  try {\n\n    // 🔎 1️⃣ Buscar app\n    const searchURL =\n      `${APINAUFRA}/aptoide-search?apikey=${NAUFRA_KEY}&q=${encodeURIComponent(q)}&t=${Date.now()}`;\n\n    const search = await fetchJson(searchURL);\n\n    if (!search.resultado || search.resultado.length === 0)\n      return enviar('❌ No se encontró la aplicación');\n\n    const app = search.resultado[0];\n\n    enviar(`*⇓ Descargando:* ${app.nombre}
+⏳ Espera un momento...`);\n\n    // ⬇ 2️⃣ Descargar usando el package\n    const downloadURL =\n      `${APINAUFRA}/aptoide-download?apikey=${NAUFRA_KEY}&package=${app.paquete}&t=${Date.now()}`;\n\n    await Naufra.sendMessage(from, {\n      document: { url: downloadURL },\n      mimetype: "application/vnd.android.package-archive",\n      fileName: `${app.nombre}.apk`,\n      caption:\n`📦 *${app.nombre}*
+*✰ Rating:* ${app.rating}
+*⇓ Descargas:* ${app.descargas}
+*❒ Tamaño:* ${app.tamaño}
+*❂ Versión:* ${app.version}`\n    }, { quoted: info });\n\n  } catch (e) {\n\n    console.log("ERROR APK PRO:", e);\n    enviar('❌ Error descargando la aplicación');\n\n  }\n\n}\nbreak;\n\n//Parejas\n\n\ncase 'alea': case 'casar' : case 'parejas':{\n  if(!isReg) return enviar(respuesta.registro)\nconst men1 = groupMembers[Math.floor(Math.random() * groupMetadata.participants.length)]\nconst men3 = groupMembers[Math.floor(Math.random() * groupMetadata.participants.length)]\nconst men2 = men1.id\nconst men4 = men3.id\nconst rmen = `𝙰 @${men4.split('@')[0]} 𝙻𝙴 𝙶𝚄𝚂𝚃𝙰 @${men2.split('@')[0]} 𝚈 𝙳𝙴𝙱𝙴𝚁𝙸𝙰𝙽 𝙲𝙰𝚂𝙰𝚁𝚂𝙴`\nNaufra.sendMessage(from,{text : rmen , mentions :[men4,men2]},{quoted : info})\n}\nbreak \n\n\n\n\n\n// COMANDOS SIN PREFIJO\ndefault:\n\n\n// (el antilink se movió más arriba, antes de "if (!isCmd) return", para que revise TODOS los mensajes)\n\n   if (budy.startsWith('=>Duueño')) {\n    if (!isOwner) return enviar(respuesta.miowner)\n        function Return(sul) {\n             sat = JSON.stringify(sul, null, 2)\n                  bang = util.format(sat)\n                       if (sat == undefined) {\n                            bang = util.format(sul)\n                            }\n                            enviar(bang)\n                    }\n                    try {\n                        enviar(util.format(eval(`(async () => { return ${budy.slice(3)} })()`)))\n                    } catch (e) {\n                        enviar(String(e))\n                    }\n                }\n                \n                		      		      \n              		      		      		      	\n                		      		      		      		      		      		      		      		      \n}\n \n } catch (e) {\n\n e = String(e)\nif (!e.includes("this.isZero") && !e.includes("Could not find MIME for Buffer <null>") && !e.includes("Cannot read property 'conversation' of null") && !e.includes("Cannot read property 'contextInfo' of undefined") && !e.includes("Cannot set property 'mtype' of undefined") && !e.includes("jid is not defined")) {\nconsole.log('Error : %s', color(e, 'red'))\n}\n \n }   \n \n \n \n \n \n \n        \n    })\n\n\n    \n}\n///////////MODIFIC INDEX \nstartProo()\nfs.watchFile('./index.js', (curr, prev) => {\nif (curr.mtime.getTime() !== prev.mtime.getTime()) {\nconsole.log(color('  [❗] El archivo Index fue modificada',"blue"));\nprocess.exit()\n}\n})\n\n

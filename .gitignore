@@ -1,4 +1,5 @@
+node_modules/
 session/
-panel/
-settings/vistaunica_temp/
-*.log
+auth/
+serbot-auth/
+*.session.json

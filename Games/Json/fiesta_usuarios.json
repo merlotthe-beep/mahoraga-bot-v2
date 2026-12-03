@@ -1,1 +1,132 @@
-{}
+{
+  "24366171615431@lid": {
+    "esperas": {
+      "cofre": 1795895529265
+    },
+    "protegidoHasta": 0,
+    "victorias": 0,
+    "robos": 0,
+    "cofres": 1,
+    "nombre": ""
+  },
+  "111837274235085@lid": {
+    "esperas": {},
+    "protegidoHasta": 0,
+    "victorias": 1,
+    "robos": 0,
+    "cofres": 0,
+    "nombre": ""
+  },
+  "207391807266951@lid": {
+    "esperas": {
+      "robar": 1796234035082
+    },
+    "protegidoHasta": 0,
+    "victorias": 34,
+    "robos": 0,
+    "cofres": 0,
+    "nombre": ""
+  },
+  "14985778438315@lid": {
+    "esperas": {},
+    "protegidoHasta": 0,
+    "victorias": 5,
+    "robos": 0,
+    "cofres": 0,
+    "nombre": ""
+  },
+  "24743541493916@lid": {
+    "esperas": {},
+    "protegidoHasta": 0,
+    "victorias": 5,
+    "robos": 0,
+    "cofres": 0,
+    "nombre": ""
+  },
+  "80371907608790@lid": {
+    "esperas": {
+      "cofre": 1795962871633
+    },
+    "protegidoHasta": 0,
+    "victorias": 18,
+    "robos": 0,
+    "cofres": 2,
+    "nombre": ""
+  },
+  "269148957442301@lid": {
+    "esperas": {},
+    "protegidoHasta": 0,
+    "victorias": 7,
+    "robos": 0,
+    "cofres": 0,
+    "nombre": ""
+  },
+  "245904611258452@lid": {
+    "esperas": {},
+    "protegidoHasta": 0,
+    "victorias": 2,
+    "robos": 0,
+    "cofres": 0,
+    "nombre": ""
+  },
+  "199063815348376@lid": {
+    "esperas": {
+      "cofre": 1795964240496
+    },
+    "protegidoHasta": 0,
+    "victorias": 30,
+    "robos": 0,
+    "cofres": 2,
+    "nombre": ""
+  },
+  "169647366238444@lid": {
+    "esperas": {},
+    "protegidoHasta": 0,
+    "victorias": 2,
+    "robos": 0,
+    "cofres": 0,
+    "nombre": ""
+  },
+  "44629206548657@lid": {
+    "esperas": {
+      "cofre": 1795916142364
+    },
+    "protegidoHasta": 0,
+    "victorias": 1,
+    "robos": 0,
+    "cofres": 1,
+    "nombre": ""
+  },
+  "110690568298642@lid": {
+    "esperas": {},
+    "protegidoHasta": 0,
+    "victorias": 1,
+    "robos": 0,
+    "cofres": 0,
+    "nombre": ""
+  },
+  "187831888662700@lid": {
+    "esperas": {},
+    "protegidoHasta": 0,
+    "victorias": 1,
+    "robos": 0,
+    "cofres": 0,
+    "nombre": ""
+  },
+  "59855352123544@lid": {
+    "esperas": {},
+    "protegidoHasta": 0,
+    "victorias": 1,
+    "robos": 0,
+    "cofres": 0,
+    "nombre": ""
+  },
+  "206687432622209@lid": {
+    "esperas": {},
+    "protegidoHasta": 0,
+    "victorias": 0,
+    "robos": 0,
+    "cofres": 0,
+    "nombre": ""
+  }
+}
